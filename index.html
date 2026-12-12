@@ -255,6 +255,8 @@
                     <option value="RED">Rojo (Cerrado)</option>
                     <option value="ORANGE">Naranja (Precaución)</option>
                     <option value="GREEN">Verde (Libre)</option>
+                    <option value="YELLOW">Amarillo (Tratado)</option>
+                    <option value="WHITE">Blanco (Sin tratar)</option>
                 </select>
             </div>
         </div>
@@ -298,6 +300,56 @@
     let indexEdicion = null;
     let indexFitoEdicion = null;
     let portapapeles = null;
+
+    function colorFitoDesdeEstadoAntiguo(estado) {
+        const estadoNormalizado = String(estado || "").trim().toLowerCase();
+        const colores = { rojo: "RED", naranja: "ORANGE", verde: "GREEN", amarillo: "YELLOW", blanco: "WHITE" };
+        return colores[estadoNormalizado] || "AUTO";
+    }
+
+    function normalizarRegistroFito(registro) {
+        if (!registro || typeof registro !== "object" || Array.isArray(registro)) {
+            return { nomcom: String(registro || ""), nreg: "", plaga: "", aplicador: "", equipo: "", dosis: "", m2: "", f: "", v: "", color_manual: "AUTO", estado_legacy: "" };
+        }
+        const estadoAntiguo = String(registro.legacy_estado || registro.e || "").trim();
+        return {
+            ...registro,
+            nomcom: registro.nomcom ?? registro.p ?? "",
+            nreg: registro.nreg ?? "",
+            plaga: registro.plaga ?? "",
+            aplicador: registro.aplicador ?? "",
+            equipo: registro.equipo ?? "",
+            dosis: registro.dosis ?? "",
+            m2: registro.m2 ?? "",
+            f: registro.f ?? "",
+            v: registro.v ?? "",
+            color_manual: registro.color_manual || colorFitoDesdeEstadoAntiguo(estadoAntiguo),
+            estado_legacy: registro.legacy_estado || (registro.e ? String(registro.e) : "")
+        };
+    }
+
+    function normalizarMesaFito(id) {
+        const actual = DB_FITO[id];
+        if (Array.isArray(actual)) {
+            DB_FITO[id] = { pedidos: [], rejuntado: false, fito: actual.map(normalizarRegistroFito) };
+            return;
+        }
+        if (!actual || typeof actual !== "object") {
+            DB_FITO[id] = { pedidos: [], rejuntado: false, fito: [] };
+            return;
+        }
+        if (!Array.isArray(actual.pedidos)) actual.pedidos = [];
+        if (!Array.isArray(actual.fito)) actual.fito = [];
+        actual.fito = actual.fito.map(normalizarRegistroFito);
+        if (typeof actual.rejuntado !== "boolean") actual.rejuntado = false;
+    }
+
+    function normalizarDBFito() {
+        if (!DB_FITO || typeof DB_FITO !== "object" || Array.isArray(DB_FITO)) DB_FITO = {};
+        Object.keys(DB_FITO).forEach(normalizarMesaFito);
+    }
+
+    normalizarDBFito();
 
     const GEOMETRIA = [
         {id:'10-48', x:10, y:70, w:40, h:140}, {id:'11-49', x:55, y:70, w:40, h:140},
@@ -356,6 +408,7 @@
     }
 
     function persistir() {
+        normalizarDBFito();
         localStorage.setItem('culti_traza', JSON.stringify(DB_TRAZA));
         localStorage.setItem('culti_fito', JSON.stringify(DB_FITO));
         localStorage.setItem('culti_pedidos', JSON.stringify(DB_PEDIDOS));
@@ -420,6 +473,7 @@
     /* --- FUNCIONES DE FITOS Y LOGÍSTICA (MANTENIDAS) --- */
     function abrirFito(id) {
         mesaSeleccionada = id; indexEdicion = null; indexFitoEdicion = null;
+        normalizarMesaFito(id);
         document.getElementById('logTitulo').innerText = (id.startsWith('C') ? "Carro " : "Mesa ") + id;
         if(id.startsWith('C')) {
             document.getElementById('tabsFito').style.display = 'none';
@@ -434,6 +488,7 @@
     }
 
     function mostrarLog() {
+        normalizarMesaFito(mesaSeleccionada);
         let html = ""; let data = DB_FITO[mesaSeleccionada] || { pedidos: [] };
         (data.pedidos || []).forEach((p, i) => {
             html += `<tr><td>${p.cli}</td><td>${p.bnd}</td><td>${p.lot}</td>
@@ -448,6 +503,7 @@
     }
 
     function guardarLog() {
+        normalizarMesaFito(mesaSeleccionada);
         if(!DB_FITO[mesaSeleccionada]) DB_FITO[mesaSeleccionada] = { pedidos: [], rejuntado: false, fito: [] };
         let nuevo = { cli: document.getElementById('l_cli').value.toUpperCase(), bnd: document.getElementById('l_bnd').value, lot: document.getElementById('l_lot').value };
         if(indexEdicion !== null) { DB_FITO[mesaSeleccionada].pedidos[indexEdicion] = nuevo; }
@@ -467,6 +523,7 @@
     }
 
     function guardarFitoPro() {
+        normalizarMesaFito(mesaSeleccionada);
         if(!DB_FITO[mesaSeleccionada]) DB_FITO[mesaSeleccionada] = { pedidos: [], fito: [] };
         if(!DB_FITO[mesaSeleccionada].fito) DB_FITO[mesaSeleccionada].fito = [];
         let hoy = new Date();
@@ -494,13 +551,20 @@
     }
 
     function mostrarFitoPro() {
+        normalizarMesaFito(mesaSeleccionada);
         let html = ""; let hoy = new Date();
         let regs = (DB_FITO[mesaSeleccionada] && DB_FITO[mesaSeleccionada].fito) ? DB_FITO[mesaSeleccionada].fito : [];
         regs.forEach((r, idx) => {
-            let dias = Math.ceil((new Date(r.v) - hoy) / (1000 * 60 * 60 * 24));
-            html += `<tr><td>${r.f}</td><td>${r.nomcom} (${r.plaga || '-'})</td>
-                <td style="color:${dias>0?'red':'green'}">${dias>0?dias+'d':'OK'}</td>
-                <td>${r.aplicador}</td><td>${r.m2}</td>
+            const fechaVencimiento = r.v ? new Date(r.v) : null;
+            const tieneVencimiento = Boolean(fechaVencimiento && !Number.isNaN(fechaVencimiento.getTime()));
+            const dias = tieneVencimiento ? Math.ceil((fechaVencimiento - hoy) / (1000 * 60 * 60 * 24)) : null;
+            const estadoAntiguo = String(r.legacy_estado || r.e || "").trim();
+            const textoEstado = tieneVencimiento ? (dias > 0 ? `${dias}d` : "OK") : (estadoAntiguo || "Sin plazo");
+            const colorEstado = tieneVencimiento ? (dias > 0 ? "red" : "green") : "#aaa";
+            const nombreProducto = r.nomcom || r.p || "-";
+            html += `<tr><td>${r.f || "---"}</td><td>${nombreProducto} (${r.plaga || '-'})</td>
+                <td style="color:${colorEstado}">${textoEstado}</td>
+                <td>${r.aplicador || ""}</td><td>${r.m2 || ""}</td>
                 <td style="display:flex; gap:3px;">
                     <button class="btn-accion" onclick="editarFito(${idx})">✏️</button>
                     <button class="btn-accion" onclick="borrarFito(${idx})">🗑️</button>
@@ -510,12 +574,16 @@
     }
 
     function editarFito(idx) {
+        normalizarMesaFito(mesaSeleccionada);
         let r = DB_FITO[mesaSeleccionada].fito[idx]; indexFitoEdicion = idx;
-        document.getElementById('fi_nomcom').value = r.nomcom; document.getElementById('fi_nreg').value = r.nreg;
-        document.getElementById('fi_plaga').value = r.plaga || ""; document.getElementById('fi_aplicador').value = r.aplicador;
-        document.getElementById('fi_equipo').value = r.equipo; document.getElementById('fi_dosis').value = r.dosis;
-        document.getElementById('fi_m2').value = r.m2; document.getElementById('fi_color_manual').value = r.color_manual;
-        let dias = Math.ceil((new Date(r.v) - new Date(r.f)) / (1000 * 60 * 60 * 24));
+        document.getElementById('fi_nomcom').value = r.nomcom || r.p || ""; document.getElementById('fi_nreg').value = r.nreg || "";
+        document.getElementById('fi_plaga').value = r.plaga || ""; document.getElementById('fi_aplicador').value = r.aplicador || "";
+        document.getElementById('fi_equipo').value = r.equipo || ""; document.getElementById('fi_dosis').value = r.dosis || "";
+        document.getElementById('fi_m2').value = r.m2 || ""; document.getElementById('fi_color_manual').value = r.color_manual || colorFitoDesdeEstadoAntiguo(r.legacy_estado || r.e);
+        const fechaVencimiento = r.v ? new Date(r.v) : null;
+        const fechaRegistro = r.f ? new Date(r.f) : null;
+        const dias = fechaVencimiento && !Number.isNaN(fechaVencimiento.getTime()) && fechaRegistro && !Number.isNaN(fechaRegistro.getTime())
+            ? Math.ceil((fechaVencimiento - fechaRegistro) / (1000 * 60 * 60 * 24)) : "";
         document.getElementById('fi_plazo').value = dias;
     }
 
@@ -658,10 +726,13 @@
                 if(data.pedidos?.length > 0) rect.style.fill = "var(--neon-ready)";
                 if(!esCarro && data.fito?.length > 0) {
                     let last = data.fito[data.fito.length-1];
-                    if(last.color_manual === "RED") { rect.style.stroke = "var(--rojo-fito)"; rect.style.strokeWidth = "6"; }
-                    else if(last.color_manual === "ORANGE") { rect.style.stroke = "var(--naranja-fito)"; rect.style.strokeWidth = "6"; }
-                    else if(last.color_manual === "GREEN") { rect.style.stroke = "var(--verde-cultigar)"; rect.style.strokeWidth = "6"; }
-                    else {
+                    const colorManual = last.color_manual || colorFitoDesdeEstadoAntiguo(last.legacy_estado || last.e);
+                    if(colorManual === "RED") { rect.style.stroke = "var(--rojo-fito)"; rect.style.strokeWidth = "6"; }
+                    else if(colorManual === "ORANGE") { rect.style.stroke = "var(--naranja-fito)"; rect.style.strokeWidth = "6"; }
+                    else if(colorManual === "GREEN") { rect.style.stroke = "var(--verde-cultigar)"; rect.style.strokeWidth = "6"; }
+                    else if(colorManual === "YELLOW") { rect.style.stroke = "#f1c40f"; rect.style.strokeWidth = "6"; }
+                    else if(colorManual === "WHITE") { rect.style.stroke = "#333"; rect.style.strokeWidth = "1.5"; }
+                    else if(last.v && !Number.isNaN(new Date(last.v).getTime())) {
                         rect.style.stroke = new Date(last.v) > hoy ? "var(--rojo-fito)" : "var(--verde-cultigar)";
                         rect.style.strokeWidth = "6";
                     }
@@ -692,6 +763,7 @@
             if(data.files["cultigar_db.json"]) DB_TRAZA = JSON.parse(data.files["cultigar_db.json"].content);
             if(data.files["cultigar_fito.json"]) DB_FITO = JSON.parse(data.files["cultigar_fito.json"].content);
             if(data.files["cultigar_pedidos.json"]) DB_PEDIDOS = JSON.parse(data.files["cultigar_pedidos.json"].content);
+            normalizarDBFito();
             actualizarColoresMapas();
             actualizarBotonAlerta();
         } catch(e) {}
