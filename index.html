@@ -173,6 +173,21 @@
         .flex-row .form-group { flex: 1; }
         
         .badge-dias { padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+
+        .panel-sensores-mesa {
+            background: #263746;
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        .panel-sensores-mesa p { margin: 6px 0; font-size: 13px; }
+        .fila-asignacion-sensor { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+        .fila-asignacion-sensor select { flex: 1; min-width: 0; padding: 9px; border-radius: 5px; }
+        .sensor-asignado { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #445; }
+        .sensor-badge { pointer-events: none; }
+        .sensor-badge rect { fill: #1f618d; stroke: white; stroke-width: 1; }
+        .sensor-badge text { fill: white; font-size: 9px; font-weight: bold; text-anchor: middle; }
     </style>
 </head>
 <body>
@@ -198,6 +213,7 @@
 
 <div id="modalMesa" class="modal">
     <h2 id="mesaTitulo" style="color: var(--verde-cultigar); font-size: 18px;">Mesa --</h2>
+    <div id="zonaSensoresMesa"></div>
     <div id="zonaPegarTraza"></div>
     <table>
         <thead><tr><th>Ref</th><th>Lote</th><th>Bnd</th><th>Acción</th></tr></thead>
@@ -295,6 +311,8 @@
     let DB_TRAZA = JSON.parse(localStorage.getItem('culti_traza')) || {};
     let DB_FITO = JSON.parse(localStorage.getItem('culti_fito')) || {};
     let DB_PEDIDOS = JSON.parse(localStorage.getItem('culti_pedidos')) || []; // NUEVA DB
+    let DB_SENSORES = JSON.parse(localStorage.getItem('culti_sensores')) || { asignaciones: {}, lecturas: {} };
+    const IDS_SENSORES = ['S1', 'S2', 'S3', 'S4'];
 
     let mesaSeleccionada = "";
     let indexEdicion = null;
@@ -351,6 +369,109 @@
 
     normalizarDBFito();
 
+    function normalizarDBSensores() {
+        if (!DB_SENSORES || typeof DB_SENSORES !== "object" || Array.isArray(DB_SENSORES)) {
+            DB_SENSORES = { asignaciones: {}, lecturas: {} };
+        }
+        if (!DB_SENSORES.asignaciones || typeof DB_SENSORES.asignaciones !== "object" || Array.isArray(DB_SENSORES.asignaciones)) DB_SENSORES.asignaciones = {};
+        if (!DB_SENSORES.lecturas || typeof DB_SENSORES.lecturas !== "object" || Array.isArray(DB_SENSORES.lecturas)) DB_SENSORES.lecturas = {};
+        const asignacionesValidas = {};
+        IDS_SENSORES.forEach(sensor => {
+            const mesa = DB_SENSORES.asignaciones[sensor];
+            if (mesa !== undefined && mesa !== null && String(mesa).trim() !== "") asignacionesValidas[sensor] = String(mesa);
+        });
+        DB_SENSORES.asignaciones = asignacionesValidas;
+    }
+
+    function mostrarSensoresMesa() {
+        const zona = document.getElementById('zonaSensoresMesa');
+        if (!zona || !mesaSeleccionada) return;
+        const asignados = IDS_SENSORES.filter(sensor => DB_SENSORES.asignaciones[sensor] === String(mesaSeleccionada));
+        const filas = asignados.map(sensor => `
+            <div class="sensor-asignado">
+                <span>💧 <b>${sensor}</b></span>
+                <button class="btn-accion" onclick="quitarSensorMesa('${sensor}')">QUITAR</button>
+            </div>`).join('');
+        const opciones = IDS_SENSORES.map(sensor => {
+            const mesaActual = DB_SENSORES.asignaciones[sensor];
+            const ubicacion = mesaActual ? ` (ahora en mesa ${mesaActual})` : ' (libre)';
+            return `<option value="${sensor}">${sensor}${ubicacion}</option>`;
+        }).join('');
+        zona.innerHTML = `
+            <div class="panel-sensores-mesa">
+                <strong>💧 Sensores de riego en esta mesa</strong>
+                ${filas || '<p>Ningún sensor asignado a esta mesa.</p>'}
+                <div class="fila-asignacion-sensor">
+                    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">${opciones}</select>
+                    <button class="btn-accion" onclick="asignarSensorMesa()">ASIGNAR / MOVER</button>
+                </div>
+                <p style="color:#bbb; font-size:11px;">Un sensor solo puede estar asignado a una mesa a la vez. Si lo mueves, la app pedirá confirmación.</p>
+            </div>`;
+    }
+
+    function persistirSensores() {
+        normalizarDBSensores();
+        localStorage.setItem('culti_sensores', JSON.stringify(DB_SENSORES));
+        subirDatos();
+    }
+
+    function asignarSensorMesa() {
+        const selector = document.getElementById('selectorSensorMesa');
+        const sensor = selector ? selector.value : '';
+        if (!IDS_SENSORES.includes(sensor)) return;
+        const mesaAnterior = DB_SENSORES.asignaciones[sensor];
+        if (mesaAnterior === String(mesaSeleccionada)) {
+            alert(`${sensor} ya está asignado a la mesa ${mesaSeleccionada}.`);
+            return;
+        }
+        if (mesaAnterior && !confirm(`¿Mover ${sensor} de la mesa ${mesaAnterior} a la mesa ${mesaSeleccionada}?`)) return;
+        DB_SENSORES.asignaciones[sensor] = String(mesaSeleccionada);
+        persistirSensores();
+        mostrarSensoresMesa();
+        actualizarMarcadoresSensores();
+    }
+
+    function quitarSensorMesa(sensor) {
+        if (!IDS_SENSORES.includes(sensor) || DB_SENSORES.asignaciones[sensor] !== String(mesaSeleccionada)) return;
+        if (!confirm(`¿Quitar ${sensor} de la mesa ${mesaSeleccionada}?`)) return;
+        delete DB_SENSORES.asignaciones[sensor];
+        persistirSensores();
+        mostrarSensoresMesa();
+        actualizarMarcadoresSensores();
+    }
+
+    function actualizarMarcadoresSensores() {
+        const svg = document.getElementById('svg-trazabilidad');
+        if (!svg) return;
+        svg.querySelectorAll('.sensor-badge').forEach(badge => badge.remove());
+        const porMesa = {};
+        IDS_SENSORES.forEach(sensor => {
+            const mesa = DB_SENSORES.asignaciones[sensor];
+            if (mesa) (porMesa[mesa] ||= []).push(sensor);
+        });
+        const ns = 'http://www.w3.org/2000/svg';
+        Object.entries(porMesa).forEach(([mesa, sensores]) => {
+            const objetivo = document.getElementById(`t-${mesa}`);
+            if (!objetivo) return;
+            const x = Number(objetivo.getAttribute('x')) + 2;
+            const y = Number(objetivo.getAttribute('y')) + 2;
+            const etiqueta = sensores.length === 1 ? sensores[0] : `${sensores[0]}+${sensores.length - 1}`;
+            const ancho = etiqueta.length * 6 + 8;
+            const grupo = document.createElementNS(ns, 'g');
+            grupo.setAttribute('class', 'sensor-badge');
+            const fondo = document.createElementNS(ns, 'rect');
+            fondo.setAttribute('x', x); fondo.setAttribute('y', y);
+            fondo.setAttribute('width', ancho); fondo.setAttribute('height', 15); fondo.setAttribute('rx', 4);
+            const texto = document.createElementNS(ns, 'text');
+            texto.setAttribute('x', x + ancho / 2); texto.setAttribute('y', y + 10.5);
+            texto.textContent = etiqueta;
+            const titulo = document.createElementNS(ns, 'title');
+            titulo.textContent = `Sensores asignados: ${sensores.join(', ')}`;
+            grupo.append(fondo, texto, titulo);
+            svg.appendChild(grupo);
+        });
+    }
+
     const GEOMETRIA = [
         {id:'10-48', x:10, y:70, w:40, h:140}, {id:'11-49', x:55, y:70, w:40, h:140},
         {id:'12-50', x:105, y:70, w:40, h:140}, {id:'13-51', x:150, y:70, w:40, h:140},
@@ -388,6 +509,7 @@
         document.getElementById('svg-trazabilidad').innerHTML = trazHtml;
         document.getElementById('svg-fito').innerHTML = fitoHtml;
         actualizarColoresMapas();
+        actualizarMarcadoresSensores();
     }
 
     function cerrarModales() {
@@ -419,6 +541,7 @@
     function abrirTraza(id) {
         mesaSeleccionada = id; indexEdicion = null;
         mostrarTablaTraza();
+        mostrarSensoresMesa();
         document.getElementById('overlay').style.display = 'block';
         document.getElementById('modalMesa').style.display = 'block';
     }
@@ -750,7 +873,8 @@
                 body: JSON.stringify({ files: { 
                     "cultigar_db.json": { content: JSON.stringify(DB_TRAZA) },
                     "cultigar_fito.json": { content: JSON.stringify(DB_FITO) },
-                    "cultigar_pedidos.json": { content: JSON.stringify(DB_PEDIDOS) }
+                    "cultigar_pedidos.json": { content: JSON.stringify(DB_PEDIDOS) },
+                    "cultigar_sensores.json": { content: JSON.stringify(DB_SENSORES) }
                 }})
             });
         } catch(e) {}
@@ -763,8 +887,11 @@
             if(data.files["cultigar_db.json"]) DB_TRAZA = JSON.parse(data.files["cultigar_db.json"].content);
             if(data.files["cultigar_fito.json"]) DB_FITO = JSON.parse(data.files["cultigar_fito.json"].content);
             if(data.files["cultigar_pedidos.json"]) DB_PEDIDOS = JSON.parse(data.files["cultigar_pedidos.json"].content);
+            if(data.files["cultigar_sensores.json"]) DB_SENSORES = JSON.parse(data.files["cultigar_sensores.json"].content);
             normalizarDBFito();
+            normalizarDBSensores();
             actualizarColoresMapas();
+            actualizarMarcadoresSensores();
             actualizarBotonAlerta();
         } catch(e) {}
     }
@@ -782,7 +909,7 @@
         }
     }
 
-    window.onload = () => { inicializarMapas(); bajarDatos(); };
+    window.onload = () => { normalizarDBSensores(); inicializarMapas(); bajarDatos(); };
 </script>
 </body>
 </html>
