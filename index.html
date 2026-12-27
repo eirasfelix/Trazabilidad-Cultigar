@@ -909,7 +909,97 @@
         }
     }
 
-    window.onload = () => { normalizarDBSensores(); inicializarMapas(); bajarDatos(); };
+   javascript
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const CLAVE_MAESTRA = "cULTIGAR2024";
+let DB_SENSORES = { asignaciones: {}, lecturas: {} };
+let datosGuardados = localStorage.getItem('culti_sensores_app');
+if (datosGuardados) DB_SENSORES = JSON.parse(datosGuardados);
+
+function formatearHora(fecha) {
+  return fecha instanceof Date ? fecha.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit'}) : "--:--";
+}
+
+function procesarDatoESP32(dato) {
+  if (!dato || !dato.includes('S')) return;
+  const match = dato.match(/S(\d):(\d+)%/);
+  if (!match) return;
+  const sensorId = "S" + match[1];
+  const porcentaje = parseInt(match[2]);
+  const horaMatch = dato.match(/-\s*(\d{2}:\d{2})/);
+  const hora = horaMatch ? horaMatch[1] : "--:--";
+  DB_SENSORES.lecturas[sensorId] = { valor: porcentaje, hora: hora };
+  localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
+  actualizarLectorSensor(sensorId, porcentaje, hora);
+}
+
+function actualizarLectorSensor(sensorId, porcentaje, hora) {
+  const badge = document.querySelector([data-sensor="${sensorId}"]);
+  if (!badge) return;
+  badge.innerHTML = ${sensorId}: ${porcentaje}% - ${hora};
+  if (porcentaje < 10) {
+    badge.style.color = 'red';
+    badge.style.fontWeight = 'bold';
+  } else {
+    badge.style.color = '#1f618d';
+  }
+}
+
+window.onload = () => {
+  verificarAcceso();
+  const datosEjemplo = [
+    "S1:63% - 18:45",
+    "S2:45% - 18:45",
+    "S3:78% - 18:45",
+    "S4:32% - 18:45"
+  ];
+  datosEjemplo.forEach(dato => procesarDatoESP32(dato));
+  mostrarSensoresMesa();
+};
+
+function mostrarSensoresMesa() {
+  const zona = document.getElementById('zonaSensoresMesa');
+  if (!zona) return;
+  let html = `<div class="panel-sensores-mesa">
+    <strong>💧 Sensores de riego en esta mesa</strong>`;
+  let htmlLecturas = Object.keys(DB_SENSORES.lecturas).map(sensor => `
+    <div class="sensor-asignado">
+      <span>💧 <b>${sensor}</b></span>
+      <span class="lectura-sensor" data-sensor="${sensor}">${sensor}: ${DB_SENSORES.lecturas[sensor].valor}% - ${DB_SENSORES.lecturas[sensor].hora}</span>
+      <button class="btn-accion small" onclick="quitarSensorDeMesa('${sensor}')">Quitar</button>
+    </div>`).join('');
+  html += htmlLecturas || '<p>Ningún sensor con datos registrados.</p>';
+  html += `<div class="fila-asignacion-sensor">
+    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">
+      ${["S1", "S2", "S3", "S4"].map(sensor => <option value="${sensor}" ${DB_SENSORES.asignaciones[sensor] ? selected : ""}>${sensor} ${DB_SENSORES.asignaciones[sensor] || "(libre)"}</option>).join('')}
+    </select>
+    <button class="btn-accion" onclick="asignarSensorMesa()">ASIGNAR / MOVER</button>
+  </div><p style="color:#bbb; font-size:11px;">Un sensor solo puede estar asignado a una mesa a la vez.</p></div>`;
+  zona.innerHTML = html;
+}
+
+function asignarSensorMesa() {
+  const selector = document.getElementById('selectorSensorMesa');
+  const sensor = selector.value;
+  const mesa = prompt("Número de mesa donde asignar el sensor:");
+  if (mesa !== null && mesa !== "") {
+    DB_SENSORES.asignaciones[sensor] = mesa;
+    localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
+    mostrarSensoresMesa();
+    alert(✅ Sensor ${sensor} asignado a mesa ${mesa});
+  }
+}
+
+function quitarSensorDeMesa(sensor) {
+  if (confirm(¿Quitar ${sensor} de la mesa?)) {
+    delete DB_SENSORES.asignaciones[sensor];
+    localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
+    mostrarSensoresMesa();
+    alert(✅ ${sensor} quitado de la mesa);
+  }
+}
+</script> 
 </script>
 </body>
 </html>
