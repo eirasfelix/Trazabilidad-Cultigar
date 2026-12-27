@@ -1,1004 +1,1005 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CULTIGAR - SISTEMA INTEGRAL PRO</title>
+    <title>SISTEMA TRAZABILIDAD CULTIGAR - FINAL</title>
     <style>
-        :root {
-            --bg-dark: #2c3e50;
-            --verde-cultigar: #27ae60;
-            --rojo-fito: #c0392b;
-            --naranja-fito: #e67e22;
-            --azul-log: #2980b9;
-            --purpura: #af7ac5;
-            --blanco: #ffffff;
-            --neon-ready: #39FF14;
-        }
-
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: var(--bg-dark); 
-            margin: 0; 
-            color: white;
-            padding-bottom: 50px;
-        }
-
-        .header-sticky {
-            position: sticky;
-            top: 0;
-            background: white;
-            padding: 10px;
-            z-index: 1000;
-            display: flex;
-            gap: 5px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            align-items: center;
-        }
-
-        .input-busqueda {
-            flex-grow: 1;
-            padding: 12px;
-            border-radius: 8px;
-            border: 2px solid #ddd;
-            font-size: 16px;
-            color: #333;
-        }
-
-        /* ESTILO NUEVO BOTÓN ALERTA */
-        .btn-alerta-principal {
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 12px;
-            color: white;
-            min-width: 120px;
-            transition: 0.3s;
-            background: #7f8c8d;
-        }
-        .urgencia-alta { background: var(--rojo-fito) !important; animation: parpadeo 1.5s infinite; }
-        .urgencia-media { background: var(--naranja-fito) !important; }
-        @keyframes parpadeo { 0% {opacity: 1;} 50% {opacity: 0.6;} 100% {opacity: 1;} }
-
-        .btn-nube {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            color: white;
-            transition: 0.3s;
-        }
-
-        .seccion-mapa {
-            background: #eee;
-            margin: 20px auto;
-            padding: 15px;
-            width: 500px;
-            border-radius: 10px;
-            border: 3px solid #000;
-        }
-
-        .titulo-mapa {
-            text-align: center;
-            padding: 10px;
-            margin: 0;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        svg {
-            display: block;
-            margin: auto;
-            background: white;
-        }
-
-        .mesa, .carro {
-            fill: white;
-            stroke: #333;
-            stroke-width: 1.5;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .carro { stroke-dasharray: 4; }
-
-        .mesa:hover, .carro:hover {
-            stroke: #000;
-            stroke-width: 3;
-        }
-
-        .texto-id {
-            font-size: 10px;
-            font-weight: bold;
-            fill: black;
-            pointer-events: none;
-            text-anchor: middle;
-        }
-
-        .ocupada { fill: #a9dfbf !important; }
-        .rejuntado { fill: var(--azul-log) !important; }
-        .resaltado { fill: #f39c12 !important; stroke: #d35400; stroke-width: 4; }
-        .listo-salida { fill: var(--neon-ready) !important; }
-
-        .modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 95%;
-            max-width: 500px;
-            height: 90%;
-            background: #1a1a1a;
-            border: 4px solid #444;
-            border-radius: 15px;
-            display: none;
-            z-index: 2000;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: none;
-            z-index: 1500;
-        }
-
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 11px; color: #aaa; margin-bottom: 3px; text-transform: uppercase; }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            border-radius: 5px;
-            border: 1px solid #444;
-            background: #222;
-            color: white;
-            font-size: 14px;
-            box-sizing: border-box;
-        }
-
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
-        th { border-bottom: 2px solid var(--verde-cultigar); padding: 8px; text-align: left; color: var(--verde-cultigar); }
-        td { padding: 8px; border-bottom: 1px solid #333; }
-
-        .btn-guardar { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; color: white; cursor: pointer; font-size: 16px; margin-bottom: 5px; }
-        .btn-cerrar { background: #555; margin-top: 10px; }
-        .btn-accion { padding: 5px; cursor: pointer; border: none; border-radius: 3px; background: #444; color: white; }
-
-        .flex-row { display: flex; gap: 10px; }
-        .flex-row .form-group { flex: 1; }
+        body { font-family: sans-serif; background: #444; margin: 0; padding: 0; }
+        .cabecera { background: white; padding: 8px; position: sticky; top: 0; z-index: 500; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
         
-        .badge-dias { padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+        /* Contenedor de búsqueda y nube en una sola línea */
+        .busqueda-nube-container { display: flex; gap: 5px; align-items: center; max-width: 98%; margin: 0 auto 5px auto; }
+        .buscador { flex-grow: 1; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+        
+        .resumen-stock { background: #e3f2fd; padding: 5px; margin: 2px auto; width: 98%; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 11px; max-height: 60px; overflow-y: auto; border: 1px solid #2196F3; }
+        .stock-item { background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #2196F3; font-weight: bold; color: #0d47a1; }
+        
+        .btn-nube { padding: 10px 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; font-size: 11px; white-space: nowrap; }
+        .btn-subir { background: #4CAF50; }
+        .btn-bajar { background: #2196F3; }
 
-        .panel-sensores-mesa {
-            background: #263746;
-            border: 1px solid #3498db;
-            border-radius: 8px;
-            padding: 12px;
-            margin: 12px 0;
+        .mapa-real { background: white; margin: 10px auto; padding: 10px; border: 1px solid #000; display: block; width: 490px; position: relative; }
+        .mesa { fill: white; stroke: black; stroke-width: 1.2; cursor: pointer; }
+        .ocupada { fill: #c8e6c9; stroke: #2e7d32; }
+        .resaltado { fill: #FF8C00 !important; }
+        .texto-mesa { font-size: 9px; font-weight: bold; pointer-events: none; text-anchor: middle; fill: #000; }
+
+        #infoPanel { 
+            position: fixed; top: 2%; left: 2%; width: 92%; height: 92%; 
+            background: #1a1a1a; color: white; padding: 15px; border-radius: 15px; 
+            display: none; border: 4px solid #4CAF50; z-index: 10000; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.9); overflow-y: auto;
         }
-        .panel-sensores-mesa p { margin: 6px 0; font-size: 13px; }
-        .fila-asignacion-sensor { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
-        .fila-asignacion-sensor select { flex: 1; min-width: 0; padding: 9px; border-radius: 5px; }
-        .sensor-asignado { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #445; }
-        .sensor-badge { pointer-events: none; }
-        .sensor-badge rect { fill: #1f618d; stroke: white; stroke-width: 1; }
-        .sensor-badge text { fill: white; font-size: 9px; font-weight: bold; text-anchor: middle; }
+        
+        .tabla-lotes { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; background: #222; }
+        .tabla-lotes th { background: #333; color: #4CAF50; padding: 8px; text-align: left; border-bottom: 2px solid #4CAF50; }
+        .tabla-lotes td { padding: 8px; border-bottom: 1px solid #444; }
+
+        .formulario-lote { background: #333; padding: 15px; border-radius: 10px; margin-top: 15px; border: 1px solid #555; }
+        .formulario-lote input { width: 95%; padding: 10px; margin: 4px 0; border-radius: 5px; border: none; font-size: 16px; display: block; }
+        .label-form { font-size: 11px; color: #aaa; margin-top: 8px; display: block; font-weight: bold; }
+        .bloque-etiqueta { border-left: 4px solid #FF9800; padding-left: 10px; margin-top: 10px; background: #3d3d3d; padding-bottom: 5px; border-radius: 0 5px 5px 0; }
+
+        .btn { padding: 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
+        .btn-guardar { background: #4CAF50; color: white; }
+        .btn-cerrar { background: #cc0000; color: white; margin-top: 20px; }
+        .btn-mini { padding: 6px; border-radius: 4px; border: none; color: white; font-weight: bold; margin-left: 3px; cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div class="header-sticky">
-    <input type="text" id="buscador" class="input-busqueda" placeholder="🔍 Buscar Variedad..." onkeyup="ejecutarBusqueda()">
-    <button id="btnAlerta" class="btn-alerta-principal" onclick="abrirAvisosGlobal()">📅 SIN DATOS</button>
-    <button class="btn-nube" style="background: #27ae60;" onclick="subirDatos()">⬆</button>
-    <button class="btn-nube" style="background: #2980b9;" onclick="bajarDatos()">⬇</button>
+<div class="cabecera">
+    <div class="busqueda-nube-container">
+        <input type="text" id="inputBusqueda" class="buscador" placeholder="🔍 Buscar..." onkeyup="buscar()">
+        <button class="btn-nube btn-subir" onclick="guardarEnNube()">⬆ SUBIR</button>
+        <button class="btn-nube btn-bajar" onclick="cargarDeNube()">⬇ BAJAR</button>
+    </div>
+    <div id="resumenStock" class="resumen-stock">Cargando datos...</div>
 </div>
 
-<div class="seccion-mapa">
-    <h3 class="titulo-mapa" style="color: var(--verde-cultigar);">Mapa 1: Trazabilidad</h3>
-    <svg width="480" height="780" id="svg-trazabilidad"></svg>
-</div>
+<div class="mapa-real">
+    <svg width="490" height="780" viewBox="0 0 490 780">
+        <text x="245" y="25" style="font-size:18px; font-weight:bold; text-anchor:middle; fill:#1a5d1a;">TRAZABILIDAD CULTIGAR</text>
 
-<div class="seccion-mapa">
-    <h3 class="titulo-mapa" style="color: var(--azul-log);">Mapa 2: Logística y Fitos</h3>
-    <svg width="480" height="880" id="svg-fito"></svg>
-</div>
+        <rect id="m10-48" class="mesa" x="10" y="70" width="40" height="140" onclick="abrirMesa('10-48')" /><text x="30" y="200" class="texto-mesa">10-48</text>
+        <rect id="m11-49" class="mesa" x="55" y="70" width="40" height="140" onclick="abrirMesa('11-49')" /><text x="75" y="200" class="texto-mesa">11-49</text>
+        <rect id="m12-50" class="mesa" x="105" y="70" width="40" height="140" onclick="abrirMesa('12-50')" /><text x="125" y="200" class="texto-mesa">12-50</text>
+        <rect id="m13-51" class="mesa" x="150" y="70" width="40" height="140" onclick="abrirMesa('13-51')" /><text x="170" y="200" class="texto-mesa">13-51</text>
+        <rect id="m7-45" class="mesa" x="15" y="220" width="40" height="65" onclick="abrirMesa('7-45')" /><text x="35" y="275" class="texto-mesa">7-45</text>
+        <rect id="m8-46" class="mesa" x="65" y="220" width="45" height="90" onclick="abrirMesa('8-46')" /><text x="87" y="300" class="texto-mesa">8-46</text>
+        <rect id="m9-47" class="mesa" x="135" y="220" width="38" height="90" onclick="abrirMesa('9-47')" /><text x="154" y="300" class="texto-mesa">9-47</text>
+        <rect id="m4-42" class="mesa" x="10" y="325" width="45" height="200" onclick="abrirMesa('4-42')" /><text x="32" y="515" class="texto-mesa">4-42</text>
+        <rect id="m5-43" class="mesa" x="65" y="325" width="45" height="200" onclick="abrirMesa('5-43')" /><text x="87" y="515" class="texto-mesa">5-43</text>
+        <rect id="m6-44" class="mesa" x="125" y="325" width="45" height="200" onclick="abrirMesa('6-44')" /><text x="147" y="515" class="texto-mesa">6-44</text>
+        <rect id="m1-39" class="mesa" x="10" y="540" width="45" height="210" onclick="abrirMesa('1-39')" /><text x="32" y="740" class="texto-mesa">1-39</text>
+        <rect id="m2-40" class="mesa" x="65" y="540" width="45" height="210" onclick="abrirMesa('2-40')" /><text x="87" y="740" class="texto-mesa">2-40</text>
+        <rect id="m3-41" class="mesa" x="125" y="580" width="45" height="170" onclick="abrirMesa('3-41')" /><text x="147" y="740" class="texto-mesa">3-41</text>
+        <rect id="m22-63" class="mesa" x="210" y="70" width="38" height="75" onclick="abrirMesa('22-63')" /><text x="229" y="135" class="texto-mesa">22-63</text>
+        <rect id="m23-64" class="mesa" x="255" y="70" width="38" height="75" onclick="abrirMesa('23-64')" /><text x="274" y="135" class="texto-mesa">23-64</text>
+        <rect id="m24-65" class="mesa" x="300" y="70" width="38" height="75" onclick="abrirMesa('24-65')" /><text x="319" y="135" class="texto-mesa">24-65</text>
+        <rect id="m22-60" class="mesa" x="210" y="155" width="38" height="100" onclick="abrirMesa('22-60')" /><text x="229" y="245" class="texto-mesa">22-60</text>
+        <rect id="m23-61" class="mesa" x="255" y="155" width="38" height="100" onclick="abrirMesa('23-61')" /><text x="274" y="245" class="texto-mesa">23-61</text>
+        <rect id="m24-62" class="mesa" x="300" y="155" width="38" height="100" onclick="abrirMesa('24-62')" /><text x="319" y="245" class="texto-mesa">24-62</text>
+        <rect id="m18-56" class="mesa" x="215" y="360" width="35" height="110" onclick="abrirMesa('18-56')" /><text x="232" y="460" class="texto-mesa">18-56</text>
+        <rect id="m19-57" class="mesa" x="255" y="325" width="38" height="200" onclick="abrirMesa('19-57')" /><text x="274" y="515" class="texto-mesa">19-57</text>
+        <rect id="m20-58" class="mesa" x="300" y="325" width="38" height="200" onclick="abrirMesa('20-58')" /><text x="319" y="515" class="texto-mesa">20-58</text>
+        <rect id="m21-59" class="mesa" x="345" y="325" width="38" height="200" onclick="abrirMesa('21-59')" /><text x="364" y="515" class="texto-mesa">21-59</text>
+        <rect id="m14-52" class="mesa" x="210" y="540" width="38" height="145" onclick="abrirMesa('14-52')" /><text x="229" y="675" class="texto-mesa">14-52</text>
+        <rect id="m15-53" class="mesa" x="255" y="540" width="38" height="145" onclick="abrirMesa('15-53')" /><text x="274" y="675" class="texto-mesa">15-53</text>
+        <rect id="m16-54" class="mesa" x="300" y="540" width="38" height="145" onclick="abrirMesa('16-54')" /><text x="319" y="675" class="texto-mesa">16-54</text>
+        <rect id="m17-55" class="mesa" x="345" y="540" width="38" height="145" onclick="abrirMesa('17-55')" /><text x="364" y="675" class="texto-mesa">17-55</text>
 
-<div class="overlay" id="overlay" onclick="cerrarModales()"></div>
+        <text x="440" y="55" style="font-size:14px; font-weight:bold; fill:#2e7d32; text-anchor:middle;">TÚNELES</text>
+        <rect id="m14" class="mesa" x="400" y="70" width="80" height="35" onclick="abrirMesa('14')" /><text x="440" y="92" class="texto-mesa">14</text>
+        <rect id="m13" class="mesa" x="400" y="115" width="80" height="35" onclick="abrirMesa('13')" /><text x="440" y="137" class="texto-mesa">13</text>
+        <rect id="m12" class="mesa" x="400" y="160" width="80" height="35" onclick="abrirMesa('12')" /><text x="440" y="182" class="texto-mesa">12</text>
+        <rect id="m11" class="mesa" x="400" y="205" width="80" height="35" onclick="abrirMesa('11')" /><text x="440" y="227" class="texto-mesa">11</text>
+        <rect id="m10" class="mesa" x="400" y="250" width="80" height="35" onclick="abrirMesa('10')" /><text x="440" y="272" class="texto-mesa">10</text>
+        <rect id="m9" class="mesa" x="400" y="295" width="80" height="35" onclick="abrirMesa('9')" /><text x="440" y="317" class="texto-mesa">9</text>
+        <rect id="m8" class="mesa" x="400" y="340" width="80" height="35" onclick="abrirMesa('8')" /><text x="440" y="362" class="texto-mesa">8</text>
+        <rect id="m7" class="mesa" x="400" y="385" width="80" height="35" onclick="abrirMesa('7')" /><text x="440" y="407" class="texto-mesa">7</text>
+        <rect id="m6" class="mesa" x="400" y="430" width="80" height="35" onclick="abrirMesa('6')" /><text x="440" y="452" class="texto-mesa">6</text>
+        <rect id="m5" class="mesa" x="400" y="475" width="80" height="35" onclick="abrirMesa('5')" /><text x="440" y="497" class="texto-mesa">5</text>
+        <rect id="m4" class="mesa" x="400" y="520" width="80" height="35" onclick="abrirMesa('4')" /><text x="440" y="542" class="texto-mesa">4</text>
+        <rect id="m3" class="mesa" x="400" y="565" width="80" height="35" onclick="abrirMesa('3')" /><text x="440" y="587" class="texto-mesa">3</text>
+        <rect id="m2" class="mesa" x="400" y="610" width="80" height="35" onclick="abrirMesa('2')" /><text x="440" y="632" class="texto-mesa">2</text>
+        <rect id="m1" class="mesa" x="400" y="655" width="80" height="35" onclick="abrirMesa('1')" /><text x="440" y="677" class="texto-mesa">1</text>
+    </svg>
 
-<div id="modalMesa" class="modal">
-    <h2 id="mesaTitulo" style="color: var(--verde-cultigar); font-size: 18px;">Mesa --</h2>
-    <div id="zonaSensoresMesa"></div>
-    <div id="zonaPegarTraza"></div>
-    <table>
-        <thead><tr><th>Ref</th><th>Lote</th><th>Bnd</th><th>Acción</th></tr></thead>
-        <tbody id="tablaCuerpoMesa"></tbody>
-    </table>
-    <div class="form-group"><label>Variedad</label><input type="text" id="f_ref"></div>
-    <div class="form-group"><label>Lote</label><input type="text" id="f_lote"></div>
-    <div class="flex-row">
-        <div class="form-group"><label>Nº Bnd</label><input type="number" id="f_num_bandejas"></div>
-        <div class="form-group"><label>Tipo</label><input type="text" id="f_tipo_bandeja" list="op_bnd"><datalist id="op_bnd"><option value="40"><option value="60"><option value="84"></datalist></div>
-    </div>
-    <div style="display:flex; gap:5px;">
-        <button id="btnGuardarTraza" class="btn-guardar" style="background: var(--verde-cultigar); flex:2;" onclick="guardarRegistroTrazabilidad()">💾 GUARDAR</button>
-        <button id="btnRejuntarTraza" class="btn-guardar" style="background: #555; flex:1;" onclick="toggleRejuntarTraza()">⬜ REJUNTAR</button>
-    </div>
-    <button class="btn-guardar btn-cerrar" onclick="cerrarModales()">CERRAR</button>
-</div>
+    <div id="infoPanel">
+        <h2 id="tituloMesa" style="margin:0; color:#4CAF50;">Mesa</h2>
+        <table class="tabla-lotes">
+            <thead>
+                <tr><th>Ref/Lote</th><th>Caja/Origen</th><th>F. Enr.</th><th>F. Bandeja</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="listaLotes"></tbody>
+        </table>
 
-<div id="modalFito" class="modal">
-    <div id="tabsFito" style="display:flex; gap:5px; margin-bottom:15px;">
-        <button id="btLog" class="btn-guardar" style="background:#2980b9; flex:1; padding:10px;" onclick="switchTab('log')">📦 LOGÍSTICA</button>
-        <button id="btFit" class="btn-guardar" style="background:#555; flex:1; padding:10px;" onclick="switchTab('fit')">🛡️ FITOS</button>
-    </div>
-    
-    <div id="panelLog">
-        <h2 id="logTitulo" style="color: #2980b9; font-size: 18px;">Logística - Mesa/Carro --</h2>
-        <div id="zonaPegarLog"></div>
-        <table><thead><tr><th>Cliente</th><th>Bnd</th><th>Lote</th><th>Acción</th></tr></thead><tbody id="logCuerpoMesa"></tbody></table>
-        <div class="form-group"><label>Cliente / Variedad</label><input type="text" id="l_cli"></div>
-        <div class="form-group"><label>Bandejas</label><input type="number" id="l_bnd"></div>
-        <div class="form-group"><label>Lote</label><input type="text" id="l_lot"></div>
-        <button id="btnGuardarLog" class="btn-guardar" style="background:#2980b9;" onclick="guardarLog()">💾 AÑADIR PEDIDO</button>
-    </div>
-
-    <div id="panelFit" style="display:none;">
-        <h2 style="color: var(--rojo-fito); font-size: 18px;">🛡️ Nuevo Tratamiento</h2>
-        <div class="flex-row">
-            <div class="form-group"><label>Nombre Comercial</label><input type="text" id="fi_nomcom"></div>
-            <div class="form-group"><label>Nº Registro</label><input type="text" id="fi_nreg"></div>
+        <div class="formulario-lote">
+            <h3 id="formTitulo" style="margin:0 0 10px 0; font-size:14px; color:#4CAF50;">+ REGISTRO DE DATOS:</h3>
+            <span class="label-form">REFERENCIA</span><input type="text" id="f_ref">
+            <span class="label-form">LOTE</span><input type="text" id="f_lote">
+            <span class="label-form">SUSTRATO</span><input type="text" id="f_sustrato">
+            <span class="label-form">CANTIDAD BANDEJAS</span><input type="number" id="f_cant">
+            <div class="bloque-etiqueta">
+                <span class="label-form" style="color:#FF9800;">1. FECHA ENRAIZADO</span><input type="date" id="f_enraizado">
+                <span class="label-form" style="color:#FF9800;">2. Nº DE CAJA</span><input type="text" id="f_caja">
+                <span class="label-form" style="color:#4CAF50;">3. FECHA PASE A BANDEJA</span><input type="date" id="f_vivero">
+            </div>
+            <button class="btn btn-guardar" id="btnGuardar" onclick="guardarLote(); subirANube()">+ REGISTRAR</button>
+            <button id="btnCancelarEdit" style="display:none; background:#666; color:white;" class="btn" onclick="cancelarEdicion()">CANCELAR EDICIÓN</button>
         </div>
-        <div class="form-group"><label>Tipo de Plaga / Objetivo</label><input type="text" id="fi_plaga" placeholder="Ej: Pulgón, Araña roja..."></div>
-        <div class="flex-row">
-            <div class="form-group"><label>Aplicador</label><input type="text" id="fi_aplicador"></div>
-            <div class="form-group"><label>Equipo</label><input type="text" id="fi_equipo"></div>
-        </div>
-        <div class="flex-row">
-            <div class="form-group"><label>Dosis</label><input type="text" id="fi_dosis"></div>
-            <div class="form-group"><label>Superficie m²</label><input type="number" id="fi_m2"></div>
-        </div>
-        <div class="flex-row">
-            <div class="form-group"><label>Plazo Seguridad (Días)</label><input type="number" id="fi_plazo"></div>
-            <div class="form-group"><label>Color Manual Mapa</label>
-                <select id="fi_color_manual">
-                    <option value="AUTO">Automático (Días)</option>
-                    <option value="RED">Rojo (Cerrado)</option>
-                    <option value="ORANGE">Naranja (Precaución)</option>
-                    <option value="GREEN">Verde (Libre)</option>
-                    <option value="YELLOW">Amarillo (Tratado)</option>
-                    <option value="WHITE">Blanco (Sin tratar)</option>
-                </select>
+
+        <button class="btn btn-cerrar" onclick="cerrarPanel()">CERRAR PANEL</button>
+<div id="config-panel" style="margin-top: 20px; padding: 10px; border: 1px solid #4CAF50; background: #e8f5e9; border-radius: 8px;">
+    <h4 style="margin: 0 0 10px 0; color: #2e7d32;">🔐 Acceso Administrador</h4>
+    <input type="password" id="input-token" placeholder="Pega aquí tu TOKEN (ghp_...)" style="width: 90%; padding: 8px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px;"><br>
+    <button onclick="guardarConfiguracion()" style="background: #2e7d32; color: white; padding: 10px; border: none; border-radius: 4px; width: 100%; cursor: pointer; font-weight: bold;">💾 ACTIVAR MI LLAVE</button>
+</div> 
+        <div style="margin-top:20px; border-top:1px dashed #666; padding-top:10px;">
+            <p style="font-size:11px; color:#888;">SEGURIDAD MANUAL:</p>
+            <div style="display:flex; gap:10px;">
+                <button onclick="copiarSeguridad()" style="flex:1; background:#2196F3; color:white; border:none; padding:10px; border-radius:5px; font-weight:bold;">📋 COPIAR COPIA</button>
+                <button onclick="restaurarSeguridad()" style="flex:1; background:#FF9800; color:white; border:none; padding:10px; border-radius:5px; font-weight:bold;">📥 RESTAURAR</button>
             </div>
         </div>
-        <button id="btnGuardarFito" class="btn-guardar" style="background:var(--rojo-fito);" onclick="guardarFitoPro()">🛡️ REGISTRAR TRATAMIENTO</button>
-        <h2 style="color: #aaa; font-size: 14px; margin-top:20px;">Historial de la Mesa</h2>
-        <div style="overflow-x: auto;">
-            <table style="min-width: 600px;">
-                <thead><tr><th>Fecha</th><th>Producto (Plaga)</th><th>Vence</th><th>Aplicador</th><th>m²</th><th>Acción</th></tr></thead>
-                <tbody id="fitoCuerpoMesaPro"></tbody>
-            </table>
-        </div>
     </div>
-    <button class="btn-guardar btn-cerrar" onclick="cerrarModales()">CERRAR</button>
 </div>
 
-<div id="modalAvisos" class="modal">
-    <h2 style="color: var(--purpura); font-size: 18px;">📅 Próximos Pedidos</h2>
-    <div id="panelListaAvisos">
-        <table style="font-size: 11px;">
-            <thead><tr><th>Días</th><th>Cliente</th><th>Variedad</th><th>Cant.</th><th>Fecha</th><th>Mapa</th></tr></thead>
-            <tbody id="cuerpoAvisosGlobal"></tbody>
+<script>
+const parte1 = "";
+    const parte2 = "";
+    const GITHUB_TOKEN = parte1 + parte2;
+    const GIST_ID = "dc4b1ac9b41655086c76352f03ccfafe";
+    
+    console.log("Sistema listo con Token y Gist");
+    let db = JSON.parse(localStorage.getItem('cultigar_pro_final')) || {};
+    let mesaActual = null;
+    let editIndex = null;
+function guardarConfiguracion() {
+    const elToken = document.getElementById('input-token').value.trim();
+    if(elToken.startsWith('ghp_')) {
+        localStorage.setItem('github_token', elToken);
+        alert("✅ ¡Llave activada! Ahora ya puedes guardar cambios en este dispositivo.");
+        location.reload(); 
+    } else {
+        alert("⚠️ El código debe empezar por ghp_ para ser válido.");
+    }
+}
+    async function cargarDeNube() {
+        try {
+            const res = await fetch(`https://api.github.com/gists/${GIST_ID}?cb=${Date.now()}`);
+            const json = await res.json();
+            db = JSON.parse(json.files["cultigar_db.json"].content);
+            localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+            actualizarMapa();
+            alert("✅ Datos bajados de la Nube");
+        } catch (e) { alert("❌ Error al bajar datos"); }
+    }
+
+    async function guardarEnNube() {
+        try {
+            await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `token ${GITHUB_TOKEN}` },
+                body: JSON.stringify({ "files": { "cultigar_db.json": { "content": JSON.stringify(db) } } })
+            });
+            console.log("Sincronizado");
+        } catch (e) { console.error("Error nube"); }
+    }
+
+    function abrirMesa(id) {
+        mesaActual = id; editIndex = null;
+        document.getElementById('tituloMesa').innerText = "Mesa " + id;
+        cancelarEdicion(); renderLotes();
+        document.getElementById('infoPanel').style.display = 'block';
+    }
+
+    function formatearFecha(fecha) {
+        if(!fecha) return "---";
+        let f = fecha.split('-'); return f[2] + "/" + f[1];
+    }
+
+    function renderLotes() {
+        let html = "";
+        (db[mesaActual] || []).forEach((l, index) => {
+            html += `<tr><td><b>${l.ref}</b><br><small>L-${l.lote}</small></td>
+                <td>Caja: ${l.caja || '?'}<br><small>${l.sustrato}</small></td>
+                <td style="color:#FF9800">${formatearFecha(l.f_enraizado)}</td>
+                <td style="color:#4CAF50">${formatearFecha(l.f_vivero)}</td>
+                <td><button class="btn-mini" style="background:#2196F3" onclick="prepararEdicion(${index})">✍️</button>
+                    <button class="btn-mini" style="background:#cc0000" onclick="borrarLote(${index})">X</button></td></tr>`;
+        });
+        document.getElementById('listaLotes').innerHTML = html || "<tr><td colspan='5' style='text-align:center;'>Mesa vacía</td></tr>";
+    }
+
+    function guardarLote() {
+        let ref = document.getElementById('f_ref').value.toUpperCase();
+        let cant = parseInt(document.getElementById('f_cant').value);
+        if(!ref || !cant) return alert("Faltan datos");
+
+        let nuevo = {
+            ref, lote: document.getElementById('f_lote').value.toUpperCase(),
+            caja: document.getElementById('f_caja').value.toUpperCase(),
+            sustrato: document.getElementById('f_sustrato').value.toUpperCase(),
+            cant, f_enraizado: document.getElementById('f_enraizado').value,
+            f_vivero: document.getElementById('f_vivero').value
+        };
+
+        if(!db[mesaActual]) db[mesaActual] = [];
+        if(editIndex !== null) db[mesaActual][editIndex] = nuevo;
+        else db[mesaActual].push(nuevo);
+
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        guardarEnNube();
+        cancelarEdicion(); renderLotes(); actualizarMapa();
+    }
+
+    function prepararEdicion(index) {
+        let l = db[mesaActual][index]; editIndex = index;
+        document.getElementById('f_ref').value = l.ref;
+        document.getElementById('f_lote').value = l.lote;
+        document.getElementById('f_caja').value = l.caja || "";
+        document.getElementById('f_sustrato').value = l.sustrato;
+        document.getElementById('f_cant').value = l.cant;
+        document.getElementById('f_enraizado').value = l.f_enraizado;
+        document.getElementById('f_vivero').value = l.f_vivero;
+        document.getElementById('formTitulo').innerText = "✍️ EDITANDO:";
+        document.getElementById('btnGuardar').innerText = "💾 ACTUALIZAR";
+        document.getElementById('btnCancelarEdit').style.display = "block";
+    }
+
+    function cancelarEdicion() {
+        editIndex = null;
+        document.querySelectorAll('.formulario-lote input').forEach(i => i.value = "");
+        document.getElementById('formTitulo').innerText = "+ REGISTRO DE DATOS:";
+        document.getElementById('btnGuardar').innerText = "+ REGISTRAR EN MESA";
+        document.getElementById('btnCancelarEdit').style.display = "none";
+    }
+
+    function borrarLote(index) {
+        if(confirm("¿Eliminar?")) {
+            db[mesaActual].splice(index, 1);
+            if(db[mesaActual].length === 0) delete db[mesaActual];
+            localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+            guardarEnNube();
+            renderLotes(); actualizarMapa();
+        }
+    }
+
+    function actualizarMapa() {
+        let totales = {}; let granTotal = 0;
+        document.querySelectorAll('.mesa').forEach(m => {
+            let id = m.id.substring(1);
+            if(db[id]) { m.classList.add('ocupada'); db[id].forEach(l => {
+                totales[l.ref] = (totales[l.ref] || 0) + l.cant; granTotal += l.cant;
+            }); } else m.classList.remove('ocupada');
+        });
+        let res = `<div class="stock-item" style="background:#4CAF50; color:white">TOTAL: ${granTotal} b.</div>`;
+        for(let r in totales) res += `<div class="stock-item">${r}: ${totales[r]}</div>`;
+        document.getElementById('resumenStock').innerHTML = res || "Vivero Vacío";
+    }
+
+    function buscar() {
+        let t = document.getElementById('inputBusqueda').value.toUpperCase();
+        document.querySelectorAll('.mesa').forEach(m => m.classList.remove('resaltado'));
+        if(!t) return;
+        for(let id in db) {
+            if(db[id].some(l => l.ref.includes(t) || l.lote.includes(t) || l.sustrato.includes(t) || (l.caja && l.caja.includes(t)))) {
+                let el = document.getElementById('m'+id); if(el) el.classList.add('resaltado');
+            }
+        }
+    }
+
+    function copiarSeguridad() {
+        let t = document.createElement("textarea");
+        t.value = JSON.stringify(db);
+        document.body.appendChild(t); t.select();
+        document.execCommand("copy");
+        document.body.removeChild(t);
+        alert("¡Copiado! Pégalo en tu nota de seguridad.");
+    }
+
+    function restaurarSeguridad() {
+        let t = prompt("Pega aquí el código:");
+        if(t) {
+            try {
+                db = JSON.parse(t);
+                localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+                actualizarMapa();
+                alert("✅ Restaurado");
+            } catch(e) { alert("❌ Código no válido"); }
+        }
+    }
+
+    function cerrarPanel() { document.getElementById('infoPanel').style.display = 'none'; }
+    async function subirANube() {
+    const token = localStorage.getItem('github_token');
+    if (!token) {
+        alert("❌ No tienes la llave activada. Pégala en el cuadro verde de abajo.");
+        return;
+    }
+
+    try {
+        const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+            method: 'PATCH',
+            headers: { 
+                'Authorization': `token ${token}`,
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify({
+                files: { "cultigar_db.json": { content: JSON.stringify(db) } }
+            })
+        });
+
+        if (res.ok) {
+            alert("✅ ¡Guardado con éxito en la nube!");
+        } else {
+            const errorData = await res.json();
+            alert("❌ Error al guardar: " + (errorData.message || "Token no válido"));
+        }
+    } catch (e) {
+        alert("❌ Error de conexión: " + e.message);
+    }
+}
+    // Al arrancar, baja los datos de la nube
+    cargarDeNube();
+</script>
+</body>
+</html>
+
+
+
+					CÓDIGO DE SEGURIDAD CON COPIA Y PEGA
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA TRAZABILIDAD CULTIGAR - PRO</title>
+    <style>
+        body { font-family: sans-serif; background: #444; margin: 0; padding: 0; }
+        .cabecera { background: white; padding: 8px; position: sticky; top: 0; z-index: 500; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .busqueda-nube-container { display: flex; gap: 5px; align-items: center; max-width: 98%; margin: 0 auto 5px auto; }
+        .buscador { flex-grow: 1; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+        .resumen-stock { background: #e3f2fd; padding: 5px; margin: 2px auto; width: 98%; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 11px; max-height: 60px; overflow-y: auto; border: 1px solid #2196F3; }
+        .stock-item { background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #2196F3; font-weight: bold; color: #0d47a1; }
+        .btn-nube { padding: 10px 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; font-size: 11px; }
+        .btn-subir { background: #4CAF50; }
+        .btn-bajar { background: #2196F3; }
+        .mapa-real { background: white; margin: 10px auto; padding: 10px; border: 1px solid #000; display: block; width: 490px; position: relative; }
+        .mesa { fill: white; stroke: black; stroke-width: 1.2; cursor: pointer; }
+        .ocupada { fill: #c8e6c9; stroke: #2e7d32; }
+        .resaltado { fill: #FF8C00 !important; }
+        .texto-mesa { font-size: 9px; font-weight: bold; pointer-events: none; text-anchor: middle; fill: #000; }
+        #infoPanel { position: fixed; top: 2%; left: 2%; width: 92%; height: 92%; background: #1a1a1a; color: white; padding: 15px; border-radius: 15px; display: none; border: 4px solid #4CAF50; z-index: 10000; box-shadow: 0 0 50px rgba(0,0,0,0.9); overflow-y: auto; }
+        .tabla-lotes { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; background: #222; }
+        .tabla-lotes th { background: #333; color: #4CAF50; padding: 8px; text-align: left; border-bottom: 2px solid #4CAF50; }
+        .tabla-lotes td { padding: 8px; border-bottom: 1px solid #444; }
+        .formulario-lote { background: #333; padding: 15px; border-radius: 10px; margin-top: 15px; border: 1px solid #555; }
+        .formulario-lote input { width: 95%; padding: 10px; margin: 4px 0; border-radius: 5px; border: none; font-size: 16px; display: block; }
+        .label-form { font-size: 11px; color: #aaa; margin-top: 8px; display: block; font-weight: bold; }
+        .btn { padding: 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
+        .btn-guardar { background: #4CAF50; color: white; }
+        .btn-copiar { background: #FF9800; color: white; }
+        .btn-pegar { background: #9C27B0; color: white; }
+        .btn-mini { padding: 6px; border-radius: 4px; border: none; color: white; font-weight: bold; margin-left: 3px; cursor: pointer; font-size: 10px; }
+        .btn-receta { background: #555; color: #fff; padding: 8px; font-size: 11px; width: auto; margin-right: 5px; margin-top: 5px; cursor: pointer; border-radius: 4px; border: 1px solid #777; }
+    </style>
+</head>
+<body>
+
+<div class="cabecera">
+    <div class="busqueda-nube-container">
+        <input type="text" id="inputBusqueda" class="buscador" placeholder="🔍 Buscar variedad, lote..." onkeyup="buscar()">
+        <button class="btn-nube btn-subir" onclick="subirANube()">⬆ SUBIR</button>
+        <button class="btn-nube btn-bajar" onclick="cargarDeNube()">⬇ BAJAR</button>
+    </div>
+    <div id="resumenStock" class="resumen-stock">Cargando datos...</div>
+</div>
+
+<div class="mapa-real">
+    <svg width="490" height="780" viewBox="0 0 490 780">
+        <text x="245" y="25" style="font-size:18px; font-weight:bold; text-anchor:middle; fill:#1a5d1a;">TRAZABILIDAD CULTIGAR</text>
+        
+        <rect id="m10-48" class="mesa" x="10" y="70" width="40" height="140" onclick="abrirMesa('10-48')" /><text x="30" y="200" class="texto-mesa">10-48</text>
+        <rect id="m11-49" class="mesa" x="55" y="70" width="40" height="140" onclick="abrirMesa('11-49')" /><text x="75" y="200" class="texto-mesa">11-49</text>
+        <rect id="m12-50" class="mesa" x="105" y="70" width="40" height="140" onclick="abrirMesa('12-50')" /><text x="125" y="200" class="texto-mesa">12-50</text>
+        <rect id="m13-51" class="mesa" x="150" y="70" width="40" height="140" onclick="abrirMesa('13-51')" /><text x="170" y="200" class="texto-mesa">13-51</text>
+        <rect id="m7-45" class="mesa" x="15" y="220" width="40" height="65" onclick="abrirMesa('7-45')" /><text x="35" y="275" class="texto-mesa">7-45</text>
+        <rect id="m8-46" class="mesa" x="65" y="220" width="45" height="90" onclick="abrirMesa('8-46')" /><text x="87" y="300" class="texto-mesa">8-46</text>
+        <rect id="m9-47" class="mesa" x="135" y="220" width="38" height="90" onclick="abrirMesa('9-47')" /><text x="154" y="300" class="texto-mesa">9-47</text>
+        <rect id="m4-42" class="mesa" x="10" y="325" width="45" height="200" onclick="abrirMesa('4-42')" /><text x="32" y="515" class="texto-mesa">4-42</text>
+        <rect id="m5-43" class="mesa" x="65" y="325" width="45" height="200" onclick="abrirMesa('5-43')" /><text x="87" y="515" class="texto-mesa">5-43</text>
+        <rect id="m6-44" class="mesa" x="125" y="325" width="45" height="200" onclick="abrirMesa('6-44')" /><text x="147" y="515" class="texto-mesa">6-44</text>
+        <rect id="m1-39" class="mesa" x="10" y="540" width="45" height="210" onclick="abrirMesa('1-39')" /><text x="32" y="740" class="texto-mesa">1-39</text>
+        <rect id="m2-40" class="mesa" x="65" y="540" width="45" height="210" onclick="abrirMesa('2-40')" /><text x="87" y="740" class="texto-mesa">2-40</text>
+        <rect id="m3-41" class="mesa" x="125" y="580" width="45" height="170" onclick="abrirMesa('3-41')" /><text x="147" y="740" class="texto-mesa">3-41</text>
+
+        <rect id="m22-63" class="mesa" x="210" y="70" width="38" height="75" onclick="abrirMesa('22-63')" /><text x="229" y="135" class="texto-mesa">22-63</text>
+        <rect id="m23-64" class="mesa" x="255" y="70" width="38" height="75" onclick="abrirMesa('23-64')" /><text x="274" y="135" class="texto-mesa">23-64</text>
+        <rect id="m24-65" class="mesa" x="300" y="70" width="38" height="75" onclick="abrirMesa('24-65')" /><text x="319" y="135" class="texto-mesa">24-65</text>
+        <rect id="m22-60" class="mesa" x="210" y="155" width="38" height="100" onclick="abrirMesa('22-60')" /><text x="229" y="245" class="texto-mesa">22-60</text>
+        <rect id="m23-61" class="mesa" x="255" y="155" width="38" height="100" onclick="abrirMesa('23-61')" /><text x="274" y="245" class="texto-mesa">23-61</text>
+        <rect id="m24-62" class="mesa" x="300" y="155" width="38" height="100" onclick="abrirMesa('24-62')" /><text x="319" y="245" class="texto-mesa">24-62</text>
+        <rect id="m18-56" class="mesa" x="215" y="360" width="35" height="110" onclick="abrirMesa('18-56')" /><text x="232" y="460" class="texto-mesa">18-56</text>
+        <rect id="m19-57" class="mesa" x="255" y="325" width="38" height="200" onclick="abrirMesa('19-57')" /><text x="274" y="515" class="texto-mesa">19-57</text>
+        <rect id="m20-58" class="mesa" x="300" y="325" width="38" height="200" onclick="abrirMesa('20-58')" /><text x="319" y="515" class="texto-mesa">20-58</text>
+        <rect id="m21-59" class="mesa" x="345" y="325" width="38" height="200" onclick="abrirMesa('21-59')" /><text x="364" y="515" class="texto-mesa">21-59</text>
+        <rect id="m14-52" class="mesa" x="210" y="540" width="38" height="145" onclick="abrirMesa('14-52')" /><text x="229" y="675" class="texto-mesa">14-52</text>
+        <rect id="m15-53" class="mesa" x="255" y="540" width="38" height="145" onclick="abrirMesa('15-53')" /><text x="274" y="675" class="texto-mesa">15-53</text>
+        <rect id="m16-54" class="mesa" x="300" y="540" width="38" height="145" onclick="abrirMesa('16-54')" /><text x="319" y="675" class="texto-mesa">16-54</text>
+        <rect id="m17-55" class="mesa" x="345" y="540" width="38" height="145" onclick="abrirMesa('17-55')" /><text x="364" y="675" class="texto-mesa">17-55</text>
+
+        <text x="440" y="55" style="font-size:14px; font-weight:bold; fill:#2e7d32; text-anchor:middle;">TÚNELES</text>
+        <rect id="m14" class="mesa" x="400" y="70" width="80" height="35" onclick="abrirMesa('14')" /><text x="440" y="92" class="texto-mesa">14</text>
+        <rect id="m13" class="mesa" x="400" y="115" width="80" height="35" onclick="abrirMesa('13')" /><text x="440" y="137" class="texto-mesa">13</text>
+        <rect id="m12" class="mesa" x="400" y="160" width="80" height="35" onclick="abrirMesa('12')" /><text x="440" y="182" class="texto-mesa">12</text>
+        <rect id="m11" class="mesa" x="400" y="205" width="80" height="35" onclick="abrirMesa('11')" /><text x="440" y="227" class="texto-mesa">11</text>
+        <rect id="m10" class="mesa" x="400" y="250" width="80" height="35" onclick="abrirMesa('10')" /><text x="440" y="272" class="texto-mesa">10</text>
+        <rect id="m9" class="mesa" x="400" y="295" width="80" height="35" onclick="abrirMesa('9')" /><text x="440" y="317" class="texto-mesa">9</text>
+        <rect id="m8" class="mesa" x="400" y="340" width="80" height="35" onclick="abrirMesa('8')" /><text x="440" y="362" class="texto-mesa">8</text>
+        <rect id="m7" class="mesa" x="400" y="385" width="80" height="35" onclick="abrirMesa('7')" /><text x="440" y="407" class="texto-mesa">7</text>
+        <rect id="m6" class="mesa" x="400" y="430" width="80" height="35" onclick="abrirMesa('6')" /><text x="440" y="452" class="texto-mesa">6</text>
+        <rect id="m5" class="mesa" x="400" y="475" width="80" height="35" onclick="abrirMesa('5')" /><text x="440" y="497" class="texto-mesa">5</text>
+        <rect id="m4" class="mesa" x="400" y="520" width="80" height="35" onclick="abrirMesa('4')" /><text x="440" y="542" class="texto-mesa">4</text>
+        <rect id="m3" class="mesa" x="400" y="565" width="80" height="35" onclick="abrirMesa('3')" /><text x="440" y="587" class="texto-mesa">3</text>
+        <rect id="m2" class="mesa" x="400" y="610" width="80" height="35" onclick="abrirMesa('2')" /><text x="440" y="632" class="texto-mesa">2</text>
+        <rect id="m1" class="mesa" x="400" y="655" width="80" height="35" onclick="abrirMesa('1')" /><text x="440" y="677" class="texto-mesa">1</text>
+    </svg>
+
+    <div id="infoPanel">
+        <h2 id="tituloMesa" style="margin:0; color:#4CAF50;">Mesa</h2>
+        
+        <table class="tabla-lotes">
+            <thead>
+                <tr><th>Datos</th><th>Caja/Receta</th><th>F.Trabajo</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="listaLotes"></tbody>
         </table>
-        <button class="btn-guardar" style="background: var(--azul-log);" onclick="mostrarImportador()">📝 EDITAR LISTA DE PEDIDOS</button>
+
+        <div class="formulario-lote">
+            <button class="btn btn-pegar" id="btnPegar" onclick="pegarDatos()" style="display:none; margin-bottom:15px;">📋 PEGAR PLANTA MOVIDA AQUÍ</button>
+
+            <h3 style="margin:0 0 10px 0; font-size:14px; color:#4CAF50;">+ REGISTRO RÁPIDO:</h3>
+            
+            <span class="label-form">REFERENCIA</span><input type="text" id="f_ref">
+            <span class="label-form">LOTE</span><input type="text" id="f_lote">
+            <span class="label-form">CANTIDAD BANDEJAS</span><input type="number" id="f_cant">
+            
+            <span class="label-form">SUSTRATO / RECETA</span>
+            <div>
+                <button type="button" class="btn-receta" onclick="document.getElementById('f_sustrato').value='F8P16FC, 2AG, 0,75 TRIANUM'">RECETA TRIANUM</button>
+           
+            </div>
+            <input type="text" id="f_sustrato">
+            
+            <span class="label-form">Nº CAJA JIFFY</span><input type="text" id="f_caja">
+            <span class="label-form">FECHA ENRAIZADO (Cara trasera)</span><input type="date" id="f_enraizado">
+            <span class="label-form">FECHA TRABAJO (Hoy)</span><input type="date" id="f_vivero">
+            
+            <button class="btn btn-guardar" onclick="guardarLote()">+ REGISTRAR EN MAPA</button>
+        </div>
+
+        <button class="btn" style="background:#cc0000; color:white;" onclick="cerrarPanel()">CERRAR PANEL</button>
+        
+        <div id="config-panel" style="margin-top:20px; padding:10px; border:1px solid #4CAF50; background:#e8f5e9; border-radius:8px; color:black;">
+            <p style="margin:0 0 5px 0; font-size:11px; font-weight:bold;">🔐 ACCESO ADMIN:</p>
+            <input type="password" id="input-token" placeholder="Pega el Token ghp_..." style="width:90%; padding:8px; border:1px solid #ccc;">
+            <button onclick="guardarConfig()" style="width:100%; margin-top:5px; background:#2e7d32; color:white; padding:8px; border:none; border-radius:4px; font-weight:bold;">ACTIVAR MI LLAVE</button>
+        </div>
     </div>
-    <div id="panelImportador" style="display:none;">
-        <p style="font-size: 11px; color: #aaa;">Pega aquí los datos (Cliente, Variedad, Cantidad, Fecha YYYY-MM-DD):</p>
-        <textarea id="txtImportar" rows="10" style="width:100%; background:#222; color:white; font-family: monospace;"></textarea>
-        <button class="btn-guardar" style="background: var(--verde-cultigar);" onclick="procesarImportacion()">✅ GUARDAR LISTA</button>
-        <button class="btn-guardar" style="background: #555;" onclick="ocultarImportador()">VOLVER</button>
-    </div>
-    <button class="btn-guardar btn-cerrar" onclick="cerrarModales()">CERRAR</button>
 </div>
 
 <script>
     const GIST_ID = "dc4b1ac9b41655086c76352f03ccfafe";
-    let DB_TRAZA = JSON.parse(localStorage.getItem('culti_traza')) || {};
-    let DB_FITO = JSON.parse(localStorage.getItem('culti_fito')) || {};
-    let DB_PEDIDOS = JSON.parse(localStorage.getItem('culti_pedidos')) || []; // NUEVA DB
-    let DB_SENSORES = JSON.parse(localStorage.getItem('culti_sensores')) || { asignaciones: {}, lecturas: {} };
-    const IDS_SENSORES = ['S1', 'S2', 'S3', 'S4'];
+    let db = JSON.parse(localStorage.getItem('cultigar_pro_final')) || {};
+    let mesaActual = null;
+    let memoriaCopiada = null; // Almacén para la función Mover/Pegar
+    let ultimosDatos = { ref: "", lote: "", sustrato: "", f_enraizado: "" };
 
-    let mesaSeleccionada = "";
-    let indexEdicion = null;
-    let indexFitoEdicion = null;
-    let portapapeles = null;
-
-    function colorFitoDesdeEstadoAntiguo(estado) {
-        const estadoNormalizado = String(estado || "").trim().toLowerCase();
-        const colores = { rojo: "RED", naranja: "ORANGE", verde: "GREEN", amarillo: "YELLOW", blanco: "WHITE" };
-        return colores[estadoNormalizado] || "AUTO";
-    }
-
-    function normalizarRegistroFito(registro) {
-        if (!registro || typeof registro !== "object" || Array.isArray(registro)) {
-            return { nomcom: String(registro || ""), nreg: "", plaga: "", aplicador: "", equipo: "", dosis: "", m2: "", f: "", v: "", color_manual: "AUTO", estado_legacy: "" };
+    function abrirMesa(id) {
+        mesaActual = id;
+        document.getElementById('tituloMesa').innerText = "Mesa " + id;
+        
+        // Mostrar botón pegar si hay algo en memoria
+        document.getElementById('btnPegar').style.display = memoriaCopiada ? 'block' : 'none';
+        
+        // Sugerir datos de la bandeja anterior para ir más rápido
+        if(ultimosDatos.ref) {
+            document.getElementById('f_ref').value = ultimosDatos.ref;
+            document.getElementById('f_lote').value = ultimosDatos.lote;
+            document.getElementById('f_sustrato').value = ultimosDatos.sustrato;
+            document.getElementById('f_enraizado').value = ultimosDatos.f_enraizado;
         }
-        const estadoAntiguo = String(registro.legacy_estado || registro.e || "").trim();
-        return {
-            ...registro,
-            nomcom: registro.nomcom ?? registro.p ?? "",
-            nreg: registro.nreg ?? "",
-            plaga: registro.plaga ?? "",
-            aplicador: registro.aplicador ?? "",
-            equipo: registro.equipo ?? "",
-            dosis: registro.dosis ?? "",
-            m2: registro.m2 ?? "",
-            f: registro.f ?? "",
-            v: registro.v ?? "",
-            color_manual: registro.color_manual || colorFitoDesdeEstadoAntiguo(estadoAntiguo),
-            estado_legacy: registro.legacy_estado || (registro.e ? String(registro.e) : "")
-        };
+
+        // Fecha de hoy por defecto para el trabajo
+        document.getElementById('f_vivero').value = new Date().toISOString().split('T')[0];
+        
+        renderLotes();
+        document.getElementById('infoPanel').style.display = 'block';
     }
 
-    function normalizarMesaFito(id) {
-        const actual = DB_FITO[id];
-        if (Array.isArray(actual)) {
-            DB_FITO[id] = { pedidos: [], rejuntado: false, fito: actual.map(normalizarRegistroFito) };
-            return;
-        }
-        if (!actual || typeof actual !== "object") {
-            DB_FITO[id] = { pedidos: [], rejuntado: false, fito: [] };
-            return;
-        }
-        if (!Array.isArray(actual.pedidos)) actual.pedidos = [];
-        if (!Array.isArray(actual.fito)) actual.fito = [];
-        actual.fito = actual.fito.map(normalizarRegistroFito);
-        if (typeof actual.rejuntado !== "boolean") actual.rejuntado = false;
-    }
-
-    function normalizarDBFito() {
-        if (!DB_FITO || typeof DB_FITO !== "object" || Array.isArray(DB_FITO)) DB_FITO = {};
-        Object.keys(DB_FITO).forEach(normalizarMesaFito);
-    }
-
-    normalizarDBFito();
-
-    function normalizarDBSensores() {
-        if (!DB_SENSORES || typeof DB_SENSORES !== "object" || Array.isArray(DB_SENSORES)) {
-            DB_SENSORES = { asignaciones: {}, lecturas: {} };
-        }
-        if (!DB_SENSORES.asignaciones || typeof DB_SENSORES.asignaciones !== "object" || Array.isArray(DB_SENSORES.asignaciones)) DB_SENSORES.asignaciones = {};
-        if (!DB_SENSORES.lecturas || typeof DB_SENSORES.lecturas !== "object" || Array.isArray(DB_SENSORES.lecturas)) DB_SENSORES.lecturas = {};
-        const asignacionesValidas = {};
-        IDS_SENSORES.forEach(sensor => {
-            const mesa = DB_SENSORES.asignaciones[sensor];
-            if (mesa !== undefined && mesa !== null && String(mesa).trim() !== "") asignacionesValidas[sensor] = String(mesa);
-        });
-        DB_SENSORES.asignaciones = asignacionesValidas;
-    }
-
-    function mostrarSensoresMesa() {
-        const zona = document.getElementById('zonaSensoresMesa');
-        if (!zona || !mesaSeleccionada) return;
-        const asignados = IDS_SENSORES.filter(sensor => DB_SENSORES.asignaciones[sensor] === String(mesaSeleccionada));
-        const filas = asignados.map(sensor => `
-            <div class="sensor-asignado">
-                <span>💧 <b>${sensor}</b></span>
-                <button class="btn-accion" onclick="quitarSensorMesa('${sensor}')">QUITAR</button>
-            </div>`).join('');
-        const opciones = IDS_SENSORES.map(sensor => {
-            const mesaActual = DB_SENSORES.asignaciones[sensor];
-            const ubicacion = mesaActual ? ` (ahora en mesa ${mesaActual})` : ' (libre)';
-            return `<option value="${sensor}">${sensor}${ubicacion}</option>`;
-        }).join('');
-        zona.innerHTML = `
-            <div class="panel-sensores-mesa">
-                <strong>💧 Sensores de riego en esta mesa</strong>
-                ${filas || '<p>Ningún sensor asignado a esta mesa.</p>'}
-                <div class="fila-asignacion-sensor">
-                    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">${opciones}</select>
-                    <button class="btn-accion" onclick="asignarSensorMesa()">ASIGNAR / MOVER</button>
-                </div>
-                <p style="color:#bbb; font-size:11px;">Un sensor solo puede estar asignado a una mesa a la vez. Si lo mueves, la app pedirá confirmación.</p>
-            </div>`;
-    }
-
-    function persistirSensores() {
-        normalizarDBSensores();
-        localStorage.setItem('culti_sensores', JSON.stringify(DB_SENSORES));
-        subirDatos();
-    }
-
-    function asignarSensorMesa() {
-        const selector = document.getElementById('selectorSensorMesa');
-        const sensor = selector ? selector.value : '';
-        if (!IDS_SENSORES.includes(sensor)) return;
-        const mesaAnterior = DB_SENSORES.asignaciones[sensor];
-        if (mesaAnterior === String(mesaSeleccionada)) {
-            alert(`${sensor} ya está asignado a la mesa ${mesaSeleccionada}.`);
-            return;
-        }
-        if (mesaAnterior && !confirm(`¿Mover ${sensor} de la mesa ${mesaAnterior} a la mesa ${mesaSeleccionada}?`)) return;
-        DB_SENSORES.asignaciones[sensor] = String(mesaSeleccionada);
-        persistirSensores();
-        mostrarSensoresMesa();
-        actualizarMarcadoresSensores();
-    }
-
-    function quitarSensorMesa(sensor) {
-        if (!IDS_SENSORES.includes(sensor) || DB_SENSORES.asignaciones[sensor] !== String(mesaSeleccionada)) return;
-        if (!confirm(`¿Quitar ${sensor} de la mesa ${mesaSeleccionada}?`)) return;
-        delete DB_SENSORES.asignaciones[sensor];
-        persistirSensores();
-        mostrarSensoresMesa();
-        actualizarMarcadoresSensores();
-    }
-
-    function actualizarMarcadoresSensores() {
-        const svg = document.getElementById('svg-trazabilidad');
-        if (!svg) return;
-        svg.querySelectorAll('.sensor-badge').forEach(badge => badge.remove());
-        const porMesa = {};
-        IDS_SENSORES.forEach(sensor => {
-            const mesa = DB_SENSORES.asignaciones[sensor];
-            if (mesa) (porMesa[mesa] ||= []).push(sensor);
-        });
-        const ns = 'http://www.w3.org/2000/svg';
-        Object.entries(porMesa).forEach(([mesa, sensores]) => {
-            const objetivo = document.getElementById(`t-${mesa}`);
-            if (!objetivo) return;
-            const x = Number(objetivo.getAttribute('x')) + 2;
-            const y = Number(objetivo.getAttribute('y')) + 2;
-            const etiqueta = sensores.length === 1 ? sensores[0] : `${sensores[0]}+${sensores.length - 1}`;
-            const ancho = etiqueta.length * 6 + 8;
-            const grupo = document.createElementNS(ns, 'g');
-            grupo.setAttribute('class', 'sensor-badge');
-            const fondo = document.createElementNS(ns, 'rect');
-            fondo.setAttribute('x', x); fondo.setAttribute('y', y);
-            fondo.setAttribute('width', ancho); fondo.setAttribute('height', 15); fondo.setAttribute('rx', 4);
-            const texto = document.createElementNS(ns, 'text');
-            texto.setAttribute('x', x + ancho / 2); texto.setAttribute('y', y + 10.5);
-            texto.textContent = etiqueta;
-            const titulo = document.createElementNS(ns, 'title');
-            titulo.textContent = `Sensores asignados: ${sensores.join(', ')}`;
-            grupo.append(fondo, texto, titulo);
-            svg.appendChild(grupo);
-        });
-    }
-
-    const GEOMETRIA = [
-        {id:'10-48', x:10, y:70, w:40, h:140}, {id:'11-49', x:55, y:70, w:40, h:140},
-        {id:'12-50', x:105, y:70, w:40, h:140}, {id:'13-51', x:150, y:70, w:40, h:140},
-        {id:'7-45', x:15, y:220, w:40, h:65}, {id:'8-46', x:65, y:220, w:45, h:90},
-        {id:'9-47', x:135, y:220, w:38, h:90}, {id:'4-42', x:10, y:325, w:45, h:200},
-        {id:'5-43', x:65, y:325, w:45, h:200}, {id:'6-44', x:125, y:325, w:45, h:200},
-        {id:'1-39', x:10, y:540, w:45, h:210}, {id:'2-40', x:65, y:540, w:45, h:210},
-        {id:'3-41', x:125, y:580, w:45, h:170},
-        {id:'22-63', x:210, y:70, w:38, h:75}, {id:'23-64', x:255, y:70, w:38, h:75},
-        {id:'24-65', x:300, y:70, w:38, h:75}, {id:'22-60', x:210, y:155, w:38, h:100},
-        {id:'23-61', x:255, y:155, w:38, h:100}, {id:'24-62', x:300, y:155, w:38, h:100},
-        {id:'18-56', x:215, y:360, w:35, h:110}, {id:'19-57', x:255, y:325, w:38, h:200},
-        {id:'20-58', x:300, y:325, w:38, h:200}, {id:'21-59', x:345, y:325, w:38, h:200},
-        {id:'14-52', x:210, y:540, w:38, h:145}, {id:'15-53', x:255, y:540, w:38, h:145},
-        {id:'16-54', x:300, y:540, w:38, h:145}, {id:'17-55', x:345, y:540, w:38, h:145}
-    ];
-
-    function inicializarMapas() {
-        let trazHtml = "", fitoHtml = "";
-        GEOMETRIA.forEach(m => {
-            trazHtml += `<rect id="t-${m.id}" class="mesa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" onclick="abrirTraza('${m.id}')"></rect><text x="${m.x + m.w/2}" y="${m.y + m.h - 5}" class="texto-id">${m.id}</text>`;
-            fitoHtml += `<rect id="f-${m.id}" class="mesa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" onclick="abrirFito('${m.id}')"></rect><text x="${m.x + m.w/2}" y="${m.y + m.h - 5}" class="texto-id">${m.id}</text>`;
-        });
-        for(let i=1; i<=14; i++) {
-            let yPos = 70 + (14-i) * 46;
-            trazHtml += `<rect id="t-${i}" class="mesa" x="395" y="${yPos}" width="75" height="38" onclick="abrirTraza('${i}')"></rect><text x="432" y="${yPos + 22}" class="texto-id">${i}</text>`;
-            fitoHtml += `<rect id="f-${i}" class="mesa" x="395" y="${yPos}" width="75" height="38" onclick="abrirFito('${i}')"></rect><text x="432" y="${yPos + 22}" class="texto-id">${i}</text>`;
-        }
-        const mesasCarro = ['14-52', '15-53', '16-54', '17-55'];
-        mesasCarro.forEach((id, idx) => {
-            let m = GEOMETRIA.find(g => g.id === id);
-            fitoHtml += `<rect id="f-C${idx+1}" class="carro" x="${m.x}" y="${m.y + m.h + 20}" width="${m.w}" height="60" onclick="abrirFito('C${idx+1}')"></rect>
-                         <text x="${m.x + m.w/2}" y="${m.y + m.h + 55}" class="texto-id">🛒 C${idx+1}</text>`;
-        });
-        document.getElementById('svg-trazabilidad').innerHTML = trazHtml;
-        document.getElementById('svg-fito').innerHTML = fitoHtml;
-        actualizarColoresMapas();
-        actualizarMarcadoresSensores();
-    }
-
-    function cerrarModales() {
-        document.getElementById('overlay').style.display = 'none';
-        document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
-        indexEdicion = null; indexFitoEdicion = null; limpiarForms();
-    }
-
-    function limpiarForms() {
-        document.getElementById('f_ref').value = ""; document.getElementById('f_lote').value = "";
-        document.getElementById('f_num_bandejas').value = ""; document.getElementById('f_tipo_bandeja').value = "";
-        document.getElementById('l_cli').value = ""; document.getElementById('l_bnd').value = ""; document.getElementById('l_lot').value = "";
-        document.getElementById('fi_nomcom').value = ""; document.getElementById('fi_nreg').value = "";
-        document.getElementById('fi_plaga').value = ""; document.getElementById('fi_aplicador').value = ""; 
-        document.getElementById('fi_equipo').value = ""; document.getElementById('fi_dosis').value = ""; 
-        document.getElementById('fi_m2').value = ""; document.getElementById('fi_plazo').value = ""; 
-        document.getElementById('fi_color_manual').value = "AUTO";
-    }
-
-    function persistir() {
-        normalizarDBFito();
-        localStorage.setItem('culti_traza', JSON.stringify(DB_TRAZA));
-        localStorage.setItem('culti_fito', JSON.stringify(DB_FITO));
-        localStorage.setItem('culti_pedidos', JSON.stringify(DB_PEDIDOS));
-        subirDatos();
-    }
-
-    /* --- FUNCIONES DE TRAZABILIDAD (MANTENIDAS) --- */
-    function abrirTraza(id) {
-        mesaSeleccionada = id; indexEdicion = null;
-        mostrarTablaTraza();
-        mostrarSensoresMesa();
-        document.getElementById('overlay').style.display = 'block';
-        document.getElementById('modalMesa').style.display = 'block';
-    }
-
-    function mostrarTablaTraza() {
-        let html = ""; let mesa = DB_TRAZA[mesaSeleccionada] || { items: [], rej: false };
-        let datos = Array.isArray(mesa) ? mesa : (mesa.items || []);
-        datos.forEach((r, i) => {
-            html += `<tr><td>${r.ref}</td><td>${r.lote}</td><td>${r.num_bandejas}</td>
-                <td style="display:flex; gap:3px;">
-                    <button class="btn-accion" onclick="editarTraza(${i})">✏️</button>
-                    <button class="btn-accion" onclick="cortarLote(${i}, 'traza')">📦</button>
-                    <button class="btn-accion" onclick="borrarTraza(${i})">🗑️</button>
-                </td></tr>`;
-        });
-        document.getElementById('mesaTitulo').innerText = "Mesa " + mesaSeleccionada;
-        document.getElementById('tablaCuerpoMesa').innerHTML = html || "<tr><td colspan='4'>Mesa vacía</td></tr>";
-        document.getElementById('btnRejuntarTraza').style.background = mesa.rej ? "var(--azul-log)" : "#555";
-        document.getElementById('zonaPegarTraza').innerHTML = portapapeles ? `<button class="btn-guardar" style="background:var(--purpura);" onclick="pegarEnTraza()">📋 PEGAR AQUÍ</button>` : "";
-    }
-
-    function toggleRejuntarTraza() {
-        if(!DB_TRAZA[mesaSeleccionada]) DB_TRAZA[mesaSeleccionada] = { items: [], rej: false };
-        if(Array.isArray(DB_TRAZA[mesaSeleccionada])) DB_TRAZA[mesaSeleccionada] = { items: DB_TRAZA[mesaSeleccionada], rej: false };
-        DB_TRAZA[mesaSeleccionada].rej = !DB_TRAZA[mesaSeleccionada].rej;
-        persistir(); mostrarTablaTraza(); actualizarColoresMapas();
-    }
-
-    function guardarRegistroTrazabilidad() {
-        if(!DB_TRAZA[mesaSeleccionada]) DB_TRAZA[mesaSeleccionada] = { items: [], rej: false };
-        if(Array.isArray(DB_TRAZA[mesaSeleccionada])) DB_TRAZA[mesaSeleccionada] = { items: DB_TRAZA[mesaSeleccionada], rej: false };
-        let nuevo = { ref: document.getElementById('f_ref').value.toUpperCase(), lote: document.getElementById('f_lote').value, num_bandejas: document.getElementById('f_num_bandejas').value, tipo_bandeja: document.getElementById('f_tipo_bandeja').value };
-        if(indexEdicion !== null) { DB_TRAZA[mesaSeleccionada].items[indexEdicion] = nuevo; } 
-        else { DB_TRAZA[mesaSeleccionada].items.push(nuevo); }
-        persistir(); mostrarTablaTraza(); actualizarColoresMapas(); cerrarModales();
-    }
-
-    function editarTraza(i) {
-        let items = Array.isArray(DB_TRAZA[mesaSeleccionada]) ? DB_TRAZA[mesaSeleccionada] : DB_TRAZA[mesaSeleccionada].items;
-        let r = items[i]; indexEdicion = i;
-        document.getElementById('f_ref').value = r.ref; document.getElementById('f_lote').value = r.lote;
-        document.getElementById('f_num_bandejas').value = r.num_bandejas; document.getElementById('f_tipo_bandeja').value = r.tipo_bandeja;
-    }
-
-    function borrarTraza(i) {
-        if(confirm("⚠️ ¿BORRAR?")) {
-            let items = Array.isArray(DB_TRAZA[mesaSeleccionada]) ? DB_TRAZA[mesaSeleccionada] : DB_TRAZA[mesaSeleccionada].items;
-            items.splice(i, 1); persistir(); mostrarTablaTraza(); actualizarColoresMapas();
-        }
-    }
-
-    /* --- FUNCIONES DE FITOS Y LOGÍSTICA (MANTENIDAS) --- */
-    function abrirFito(id) {
-        mesaSeleccionada = id; indexEdicion = null; indexFitoEdicion = null;
-        normalizarMesaFito(id);
-        document.getElementById('logTitulo').innerText = (id.startsWith('C') ? "Carro " : "Mesa ") + id;
-        if(id.startsWith('C')) {
-            document.getElementById('tabsFito').style.display = 'none';
-            switchTab('log');
-        } else {
-            document.getElementById('tabsFito').style.display = 'flex';
-            switchTab('log');
-        }
-        mostrarLog(); mostrarFitoPro();
-        document.getElementById('overlay').style.display = 'block';
-        document.getElementById('modalFito').style.display = 'block';
-    }
-
-    function mostrarLog() {
-        normalizarMesaFito(mesaSeleccionada);
-        let html = ""; let data = DB_FITO[mesaSeleccionada] || { pedidos: [] };
-        (data.pedidos || []).forEach((p, i) => {
-            html += `<tr><td>${p.cli}</td><td>${p.bnd}</td><td>${p.lot}</td>
-                <td style="display:flex; gap:3px;">
-                    <button class="btn-accion" onclick="editarLog(${i})">✏️</button>
-                    <button class="btn-accion" onclick="cortarLote(${i}, 'log')">📦</button>
-                    <button class="btn-accion" onclick="borrarLog(${i})">🗑️</button>
-                </td></tr>`;
-        });
-        document.getElementById('logCuerpoMesa').innerHTML = html || "<tr><td colspan='4'>Sin datos</td></tr>";
-        document.getElementById('zonaPegarLog').innerHTML = portapapeles ? `<button class="btn-guardar" style="background:var(--purpura);" onclick="pegarEnLog()">📋 PEGAR AQUÍ</button>` : "";
-    }
-
-    function guardarLog() {
-        normalizarMesaFito(mesaSeleccionada);
-        if(!DB_FITO[mesaSeleccionada]) DB_FITO[mesaSeleccionada] = { pedidos: [], rejuntado: false, fito: [] };
-        let nuevo = { cli: document.getElementById('l_cli').value.toUpperCase(), bnd: document.getElementById('l_bnd').value, lot: document.getElementById('l_lot').value };
-        if(indexEdicion !== null) { DB_FITO[mesaSeleccionada].pedidos[indexEdicion] = nuevo; }
-        else { DB_FITO[mesaSeleccionada].pedidos.push(nuevo); }
-        persistir(); mostrarLog(); actualizarColoresMapas(); cerrarModales();
-    }
-
-    function editarLog(i) {
-        let p = DB_FITO[mesaSeleccionada].pedidos[i]; indexEdicion = i;
-        document.getElementById('l_cli').value = p.cli; document.getElementById('l_bnd').value = p.bnd; document.getElementById('l_lot').value = p.lot;
-    }
-
-    function borrarLog(i) {
-        if(confirm("⚠️ ¿BORRAR?")) {
-            DB_FITO[mesaSeleccionada].pedidos.splice(i, 1); persistir(); mostrarLog(); actualizarColoresMapas();
-        }
-    }
-
-    function guardarFitoPro() {
-        normalizarMesaFito(mesaSeleccionada);
-        if(!DB_FITO[mesaSeleccionada]) DB_FITO[mesaSeleccionada] = { pedidos: [], fito: [] };
-        if(!DB_FITO[mesaSeleccionada].fito) DB_FITO[mesaSeleccionada].fito = [];
-        let hoy = new Date();
-        let venc = new Date();
-        venc.setDate(hoy.getDate() + parseInt(document.getElementById('fi_plazo').value || 0));
-        let nuevoRegistro = {
-            nomcom: document.getElementById('fi_nomcom').value.toUpperCase(),
-            nreg: document.getElementById('fi_nreg').value,
-            plaga: document.getElementById('fi_plaga').value.toUpperCase(),
-            aplicador: document.getElementById('fi_aplicador').value.toUpperCase(),
-            equipo: document.getElementById('fi_equipo').value.toUpperCase(),
-            dosis: document.getElementById('fi_dosis').value,
-            m2: document.getElementById('fi_m2').value,
-            color_manual: document.getElementById('fi_color_manual').value,
-            f: hoy.toLocaleDateString(),
-            v: venc.toISOString()
-        };
-        if(indexFitoEdicion !== null) {
-            DB_FITO[mesaSeleccionada].fito[indexFitoEdicion] = nuevoRegistro;
-            indexFitoEdicion = null;
-        } else {
-            DB_FITO[mesaSeleccionada].fito.push(nuevoRegistro);
-        }
-        persistir(); mostrarFitoPro(); actualizarColoresMapas(); limpiarForms();
-    }
-
-    function mostrarFitoPro() {
-        normalizarMesaFito(mesaSeleccionada);
-        let html = ""; let hoy = new Date();
-        let regs = (DB_FITO[mesaSeleccionada] && DB_FITO[mesaSeleccionada].fito) ? DB_FITO[mesaSeleccionada].fito : [];
-        regs.forEach((r, idx) => {
-            const fechaVencimiento = r.v ? new Date(r.v) : null;
-            const tieneVencimiento = Boolean(fechaVencimiento && !Number.isNaN(fechaVencimiento.getTime()));
-            const dias = tieneVencimiento ? Math.ceil((fechaVencimiento - hoy) / (1000 * 60 * 60 * 24)) : null;
-            const estadoAntiguo = String(r.legacy_estado || r.e || "").trim();
-            const textoEstado = tieneVencimiento ? (dias > 0 ? `${dias}d` : "OK") : (estadoAntiguo || "Sin plazo");
-            const colorEstado = tieneVencimiento ? (dias > 0 ? "red" : "green") : "#aaa";
-            const nombreProducto = r.nomcom || r.p || "-";
-            html += `<tr><td>${r.f || "---"}</td><td>${nombreProducto} (${r.plaga || '-'})</td>
-                <td style="color:${colorEstado}">${textoEstado}</td>
-                <td>${r.aplicador || ""}</td><td>${r.m2 || ""}</td>
-                <td style="display:flex; gap:3px;">
-                    <button class="btn-accion" onclick="editarFito(${idx})">✏️</button>
-                    <button class="btn-accion" onclick="borrarFito(${idx})">🗑️</button>
-                </td></tr>`;
-        });
-        document.getElementById('fitoCuerpoMesaPro').innerHTML = html;
-    }
-
-    function editarFito(idx) {
-        normalizarMesaFito(mesaSeleccionada);
-        let r = DB_FITO[mesaSeleccionada].fito[idx]; indexFitoEdicion = idx;
-        document.getElementById('fi_nomcom').value = r.nomcom || r.p || ""; document.getElementById('fi_nreg').value = r.nreg || "";
-        document.getElementById('fi_plaga').value = r.plaga || ""; document.getElementById('fi_aplicador').value = r.aplicador || "";
-        document.getElementById('fi_equipo').value = r.equipo || ""; document.getElementById('fi_dosis').value = r.dosis || "";
-        document.getElementById('fi_m2').value = r.m2 || ""; document.getElementById('fi_color_manual').value = r.color_manual || colorFitoDesdeEstadoAntiguo(r.legacy_estado || r.e);
-        const fechaVencimiento = r.v ? new Date(r.v) : null;
-        const fechaRegistro = r.f ? new Date(r.f) : null;
-        const dias = fechaVencimiento && !Number.isNaN(fechaVencimiento.getTime()) && fechaRegistro && !Number.isNaN(fechaRegistro.getTime())
-            ? Math.ceil((fechaVencimiento - fechaRegistro) / (1000 * 60 * 60 * 24)) : "";
-        document.getElementById('fi_plazo').value = dias;
-    }
-
-    function borrarFito(idx) {
-        if(confirm("⚠️ ¿BORRAR ESTE TRATAMIENTO?")) {
-            DB_FITO[mesaSeleccionada].fito.splice(idx, 1); persistir(); mostrarFitoPro(); actualizarColoresMapas();
-        }
-    }
-
-    /* --- FUNCIONES CORTAR / PEGAR (MANTENIDAS) --- */
-    function cortarLote(i, origen) {
-        if(origen === 'traza') {
-            let items = Array.isArray(DB_TRAZA[mesaSeleccionada]) ? DB_TRAZA[mesaSeleccionada] : DB_TRAZA[mesaSeleccionada].items;
-            portapapeles = {...items[i]}; items.splice(i, 1);
-            persistir(); mostrarTablaTraza();
-        } else if(origen === 'log') {
-            let p = DB_FITO[mesaSeleccionada].pedidos[i];
-            portapapeles = { ref: p.cli, lote: p.lot, num_bandejas: p.bnd };
-            DB_FITO[mesaSeleccionada].pedidos.splice(i, 1);
-            persistir(); mostrarLog();
-        }
-        actualizarColoresMapas(); alert("Elemento cortado al portapapeles.");
-    }
-
-    function pegarEnTraza() {
-        if(!portapapeles) return;
-        if(!DB_TRAZA[mesaSeleccionada]) DB_TRAZA[mesaSeleccionada] = { items: [], rej: false };
-        if(Array.isArray(DB_TRAZA[mesaSeleccionada])) DB_TRAZA[mesaSeleccionada] = { items: DB_TRAZA[mesaSeleccionada], rej: false };
-        DB_TRAZA[mesaSeleccionada].items.push({ ref: portapapeles.ref, lote: portapapeles.lote, num_bandejas: portapapeles.num_bandejas, tipo_bandeja: portapapeles.tipo_bandeja || "" });
-        portapapeles = null; persistir(); mostrarTablaTraza(); actualizarColoresMapas();
-    }
-
-    function pegarEnLog() {
-        if(!portapapeles) return;
-        if(!DB_FITO[mesaSeleccionada]) DB_FITO[mesaSeleccionada] = { pedidos: [], rejuntado: false, fito: [] };
-        DB_FITO[mesaSeleccionada].pedidos.push({ cli: portapapeles.ref, bnd: portapapeles.num_bandejas, lot: portapapeles.lote });
-        portapapeles = null; persistir(); mostrarLog(); actualizarColoresMapas();
-    }
-
-    function switchTab(t) {
-        document.getElementById('panelLog').style.display = t === 'log' ? 'block' : 'none';
-        document.getElementById('panelFit').style.display = t === 'fit' ? 'block' : 'none';
-        document.getElementById('btLog').style.background = t === 'log' ? '#2980b9' : '#555';
-        document.getElementById('btFit').style.background = t === 'fit' ? '#c0392b' : '#555';
-    }
-
-    /* --- NUEVAS FUNCIONES DE GESTIÓN DE PEDIDOS --- */
-    function actualizarBotonAlerta() {
-        if(!DB_PEDIDOS || DB_PEDIDOS.length === 0) {
-            document.getElementById('btnAlerta').innerHTML = "📅 SIN PEDIDOS";
-            document.getElementById('btnAlerta').className = "btn-alerta-principal";
-            return;
-        }
-        let hoy = new Date();
-        DB_PEDIDOS.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
-        let p = DB_PEDIDOS[0];
-        let diff = Math.ceil((new Date(p.fecha) - hoy) / (1000 * 60 * 60 * 24));
-        const btn = document.getElementById('btnAlerta');
-        btn.innerHTML = `📅 ${diff}d - ${p.cli}`;
-        btn.className = "btn-alerta-principal " + (diff <= 3 ? 'urgencia-alta' : (diff <= 10 ? 'urgencia-media' : ''));
-    }
-
-    function abrirAvisosGlobal() {
-        document.getElementById('overlay').style.display = 'block';
-        document.getElementById('modalAvisos').style.display = 'block';
-        pintarListaAvisos();
-    }
-
-    function pintarListaAvisos() {
-        let html = ""; let hoy = new Date();
-        DB_PEDIDOS.forEach((p, idx) => {
-            let diff = Math.ceil((new Date(p.fecha) - hoy) / (1000 * 60 * 60 * 24));
+    function renderLotes() {
+        let html = "";
+        (db[mesaActual] || []).forEach((l, index) => {
             html += `<tr>
-                <td><span class="badge-dias" style="background:${diff<=5?'red':'#555'}">${diff}d</span></td>
-                <td><b>${p.cli}</b></td><td>${p.var}</td><td>${p.cant}</td>
-                <td><input type="date" value="${p.fecha}" onchange="cambiarFechaManual(${idx}, this.value)" style="font-size:10px; width:100px;"></td>
-                <td><button class="btn-accion" onclick="resaltarYBuscar('${p.var}')">👁️</button></td>
-            </tr>`;
+                <td><b>${l.ref}</b><br><small>L-${l.lote}</small></td>
+                <td>Caja: ${l.caja}<br><small>${l.sustrato}</small></td>
+                <td>${l.f_vivero}</td>
+                <td>
+                    <button onclick="copiarParaMover(${index})" class="btn-mini btn-copiar" title="Mover a otra mesa">📦 MOVER</button>
+                    <button onclick="borrarLote(${index})" class="btn-mini" style="background:red;" title="Eliminar">X</button>
+                </td></tr>`;
         });
-        document.getElementById('cuerpoAvisosGlobal').innerHTML = html || "<tr><td colspan='6'>No hay pedidos registrados</td></tr>";
+        document.getElementById('listaLotes').innerHTML = html || "<tr><td colspan='4' style='text-align:center;'>Vacia</td></tr>";
     }
 
-    function resaltarYBuscar(v) {
-        document.getElementById('buscador').value = v;
-        ejecutarBusqueda();
-        cerrarModales();
+    function copiarParaMover(index) {
+        memoriaCopiada = db[mesaActual][index];
+        db[mesaActual].splice(index, 1);
+        if(db[mesaActual].length === 0) delete db[mesaActual];
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        alert("Planta recogida en memoria. Abre la mesa de destino y dale a PEGAR.");
+        renderLotes();
+        actualizarMapa();
     }
 
-    function mostrarImportador() {
-        document.getElementById('panelListaAvisos').style.display='none';
-        document.getElementById('panelImportador').style.display='block';
-        document.getElementById('txtImportar').value = DB_PEDIDOS.map(p=>`${p.cli},${p.var},${p.cant},${p.fecha}`).join('\n');
+    function pegarDatos() {
+        if(!memoriaCopiada) return;
+        if(!db[mesaActual]) db[mesaActual] = [];
+        db[mesaActual].push(memoriaCopiada);
+        memoriaCopiada = null;
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        subirANube();
+        renderLotes();
+        actualizarMapa();
+        document.getElementById('btnPegar').style.display = 'none';
     }
 
-    function ocultarImportador() {
-        document.getElementById('panelListaAvisos').style.display='block';
-        document.getElementById('panelImportador').style.display='none';
+    function guardarLote() {
+        let nuevo = {
+            ref: document.getElementById('f_ref').value.toUpperCase(),
+            lote: document.getElementById('f_lote').value.toUpperCase(),
+            caja: document.getElementById('f_caja').value.toUpperCase(),
+            sustrato: document.getElementById('f_sustrato').value.toUpperCase(),
+            cant: document.getElementById('f_cant').value,
+            f_enraizado: document.getElementById('f_enraizado').value,
+            f_vivero: document.getElementById('f_vivero').value
+        };
+
+        if(!nuevo.ref) return alert("Falta la Referencia");
+
+        // Guardamos estos datos para que la próxima mesa ya los tenga escritos
+        ultimosDatos = { ref: nuevo.ref, lote: nuevo.lote, sustrato: nuevo.sustrato, f_enraizado: nuevo.f_enraizado };
+
+        if(!db[mesaActual]) db[mesaActual] = [];
+        db[mesaActual].push(nuevo);
+        
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        subirANube();
+        renderLotes();
+        actualizarMapa();
+        
+        // Limpiamos los campos únicos para la siguiente bandeja
+        document.getElementById('f_caja').value = "";
+        document.getElementById('f_cant').value = "";
     }
 
-    function procesarImportacion() {
-        const lineas = document.getElementById('txtImportar').value.split('\n');
-        DB_PEDIDOS = lineas.filter(l=>l.includes(',')).map(l => {
-            let p = l.split(',');
-            return {
-                cli: (p[0]||'').trim().toUpperCase(),
-                var: (p[1]||'').trim().toUpperCase(),
-                cant: (p[2]||'').trim(),
-                fecha: (p[3]||'').trim()
-            };
-        });
-        persistir();
-        actualizarBotonAlerta();
-        ocultarImportador();
-        pintarListaAvisos();
-    }
-
-    function cambiarFechaManual(i, v) {
-        DB_PEDIDOS[i].fecha = v;
-        persistir();
-        actualizarBotonAlerta();
-        pintarListaAvisos();
-    }
-
-    /* --- SISTEMA Y MAPAS --- */
-    function actualizarColoresMapas() {
-        document.querySelectorAll('#svg-trazabilidad .mesa').forEach(r => {
-            let id = r.id.replace('t-', ''); let d = DB_TRAZA[id];
-            r.classList.remove('ocupada', 'rejuntado');
-            if(d) {
-                let items = Array.isArray(d) ? d : d.items;
-                if(items?.length > 0) d.rej ? r.classList.add('rejuntado') : r.classList.add('ocupada');
-            }
-        });
-        let hoy = new Date();
-        document.querySelectorAll('#svg-fito .mesa, #svg-fito .carro').forEach(rect => {
-            let id = rect.id.replace('f-', ''); let data = DB_FITO[id];
-            let esCarro = rect.classList.contains('carro');
-            rect.style.fill = "#ffffff"; rect.style.stroke = "#333"; rect.style.strokeWidth = "1.5";
-            if(data) {
-                if(data.pedidos?.length > 0) rect.style.fill = "var(--neon-ready)";
-                if(!esCarro && data.fito?.length > 0) {
-                    let last = data.fito[data.fito.length-1];
-                    const colorManual = last.color_manual || colorFitoDesdeEstadoAntiguo(last.legacy_estado || last.e);
-                    if(colorManual === "RED") { rect.style.stroke = "var(--rojo-fito)"; rect.style.strokeWidth = "6"; }
-                    else if(colorManual === "ORANGE") { rect.style.stroke = "var(--naranja-fito)"; rect.style.strokeWidth = "6"; }
-                    else if(colorManual === "GREEN") { rect.style.stroke = "var(--verde-cultigar)"; rect.style.strokeWidth = "6"; }
-                    else if(colorManual === "YELLOW") { rect.style.stroke = "#f1c40f"; rect.style.strokeWidth = "6"; }
-                    else if(colorManual === "WHITE") { rect.style.stroke = "#333"; rect.style.strokeWidth = "1.5"; }
-                    else if(last.v && !Number.isNaN(new Date(last.v).getTime())) {
-                        rect.style.stroke = new Date(last.v) > hoy ? "var(--rojo-fito)" : "var(--verde-cultigar)";
-                        rect.style.strokeWidth = "6";
-                    }
-                }
-            }
-        });
-    }
-
-    async function subirDatos() {
-        const token = localStorage.getItem('github_token'); if(!token) return;
+    async function subirANube() {
+        const token = localStorage.getItem('github_token');
+        if(!token) return console.log("Sin token");
         try {
             await fetch(`https://api.github.com/gists/${GIST_ID}`, {
                 method: 'PATCH',
                 headers: { 'Authorization': `token ${token}` },
-                body: JSON.stringify({ files: { 
-                    "cultigar_db.json": { content: JSON.stringify(DB_TRAZA) },
-                    "cultigar_fito.json": { content: JSON.stringify(DB_FITO) },
-                    "cultigar_pedidos.json": { content: JSON.stringify(DB_PEDIDOS) },
-                    "cultigar_sensores.json": { content: JSON.stringify(DB_SENSORES) }
-                }})
+                body: JSON.stringify({ files: { "cultigar_db.json": { content: JSON.stringify(db) } } })
             });
-        } catch(e) {}
+        } catch (e) { console.error("Error nube"); }
     }
 
-    async function bajarDatos() {
+    async function cargarDeNube() {
         try {
             const res = await fetch(`https://api.github.com/gists/${GIST_ID}?cb=${Date.now()}`);
-            const data = await res.json();
-            if(data.files["cultigar_db.json"]) DB_TRAZA = JSON.parse(data.files["cultigar_db.json"].content);
-            if(data.files["cultigar_fito.json"]) DB_FITO = JSON.parse(data.files["cultigar_fito.json"].content);
-            if(data.files["cultigar_pedidos.json"]) DB_PEDIDOS = JSON.parse(data.files["cultigar_pedidos.json"].content);
-            if(data.files["cultigar_sensores.json"]) DB_SENSORES = JSON.parse(data.files["cultigar_sensores.json"].content);
-            normalizarDBFito();
-            normalizarDBSensores();
-            actualizarColoresMapas();
-            actualizarMarcadoresSensores();
-            actualizarBotonAlerta();
-        } catch(e) {}
+            const json = await res.json();
+            db = JSON.parse(json.files["cultigar_db.json"].content);
+            localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+            actualizarMapa();
+        } catch (e) { console.log("Error cargando"); }
     }
 
-    function ejecutarBusqueda() {
-        let b = document.getElementById('buscador').value.toUpperCase();
-        document.querySelectorAll('#svg-trazabilidad .mesa').forEach(m => m.classList.remove('resaltado'));
-        if(!b) return;
-        for(let m in DB_TRAZA) {
-            let items = Array.isArray(DB_TRAZA[m]) ? DB_TRAZA[m] : DB_TRAZA[m].items;
-            if(items?.some(r => r.ref.includes(b))) {
-                let rect = document.getElementById('t-'+m);
-                if(rect) rect.classList.add('resaltado');
+    function actualizarMapa() {
+        let totales = {}; let granTotal = 0;
+        document.querySelectorAll('.mesa').forEach(m => {
+            let id = m.id.substring(1);
+            if(db[id]) { 
+                m.classList.add('ocupada'); 
+                db[id].forEach(l => {
+                    totales[l.ref] = (totales[l.ref] || 0) + parseInt(l.cant || 0);
+                    granTotal += parseInt(l.cant || 0);
+                });
+            } else m.classList.remove('ocupada');
+        });
+        let res = `<div class="stock-item" style="background:#4CAF50; color:white">TOTAL: ${granTotal}</div>`;
+        for(let r in totales) res += `<div class="stock-item">${r}: ${totales[r]}</div>`;
+        document.getElementById('resumenStock').innerHTML = res || "Vivero Vacío";
+    }
+
+    function buscar() {
+        let t = document.getElementById('inputBusqueda').value.toUpperCase();
+        document.querySelectorAll('.mesa').forEach(m => m.classList.remove('resaltado'));
+        if(!t) return;
+        for(let id in db) {
+            if(db[id].some(l => l.ref.includes(t) || l.lote.includes(t))) {
+                let el = document.getElementById('m'+id); if(el) el.classList.add('resaltado');
             }
         }
     }
 
-   javascript
-<script>
-/* ==================== CONFIGURACIÓN ==================== */
-const CLAVE_MAESTRA = "cULTIGAR2024";
-let DB_SENSORES = { asignaciones: {}, lecturas: {} };
-let datosGuardados = localStorage.getItem('culti_sensores_app');
-if (datosGuardados) DB_SENSORES = JSON.parse(datosGuardados);
-
-function formatearHora(fecha) {
-  return fecha instanceof Date ? fecha.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit'}) : "--:--";
-}
-
-function procesarDatoESP32(dato) {
-  if (!dato || !dato.includes('S')) return;
-  const match = dato.match(/S(\d):(\d+)%/);
-  if (!match) return;
-  const sensorId = "S" + match[1];
-  const porcentaje = parseInt(match[2]);
-  const horaMatch = dato.match(/-\s*(\d{2}:\d{2})/);
-  const hora = horaMatch ? horaMatch[1] : "--:--";
-  DB_SENSORES.lecturas[sensorId] = { valor: porcentaje, hora: hora };
-  localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
-  actualizarLectorSensor(sensorId, porcentaje, hora);
-}
-
-function actualizarLectorSensor(sensorId, porcentaje, hora) {
-  const badge = document.querySelector([data-sensor="${sensorId}"]);
-  if (!badge) return;
-  badge.innerHTML = ${sensorId}: ${porcentaje}% - ${hora};
-  if (porcentaje < 10) {
-    badge.style.color = 'red';
-    badge.style.fontWeight = 'bold';
-  } else {
-    badge.style.color = '#1f618d';
-  }
-}
-
-window.onload = () => {
-  verificarAcceso();
-  const datosEjemplo = [
-    "S1:63% - 18:45",
-    "S2:45% - 18:45",
-    "S3:78% - 18:45",
-    "S4:32% - 18:45"
-  ];
-  datosEjemplo.forEach(dato => procesarDatoESP32(dato));
-  mostrarSensoresMesa();
-};
-
-function mostrarSensoresMesa() {
-  const zona = document.getElementById('zonaSensoresMesa');
-  if (!zona) return;
-  let html = `<div class="panel-sensores-mesa">
-    <strong>💧 Sensores de riego en esta mesa</strong>`;
-  let htmlLecturas = Object.keys(DB_SENSORES.lecturas).map(sensor => `
-    <div class="sensor-asignado">
-      <span>💧 <b>${sensor}</b></span>
-      <span class="lectura-sensor" data-sensor="${sensor}">${sensor}: ${DB_SENSORES.lecturas[sensor].valor}% - ${DB_SENSORES.lecturas[sensor].hora}</span>
-      <button class="btn-accion small" onclick="quitarSensorDeMesa('${sensor}')">Quitar</button>
-    </div>`).join('');
-  html += htmlLecturas || '<p>Ningún sensor con datos registrados.</p>';
-  html += `<div class="fila-asignacion-sensor">
-    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">
-      ${["S1", "S2", "S3", "S4"].map(sensor => <option value="${sensor}" ${DB_SENSORES.asignaciones[sensor] ? selected : ""}>${sensor} ${DB_SENSORES.asignaciones[sensor] || "(libre)"}</option>).join('')}
-    </select>
-    <button class="btn-accion" onclick="asignarSensorMesa()">ASIGNAR / MOVER</button>
-  </div><p style="color:#bbb; font-size:11px;">Un sensor solo puede estar asignado a una mesa a la vez.</p></div>`;
-  zona.innerHTML = html;
-}
-
-function asignarSensorMesa() {
-  const selector = document.getElementById('selectorSensorMesa');
-  const sensor = selector.value;
-  const mesa = prompt("Número de mesa donde asignar el sensor:");
-  if (mesa !== null && mesa !== "") {
-    DB_SENSORES.asignaciones[sensor] = mesa;
-    localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
-    mostrarSensoresMesa();
-    alert(✅ Sensor ${sensor} asignado a mesa ${mesa});
-  }
-}
-
-function quitarSensorDeMesa(sensor) {
-  if (confirm(¿Quitar ${sensor} de la mesa?)) {
-    delete DB_SENSORES.asignaciones[sensor];
-    localStorage.setItem('culti_sensores_app', JSON.stringify(DB_SENSORES));
-    mostrarSensoresMesa();
-    alert(✅ ${sensor} quitado de la mesa);
-  }
-}
-</script> 
+    function guardarConfig() {
+        const t = document.getElementById('input-token').value.trim();
+        if(t) {
+            localStorage.setItem('github_token', t);
+            alert("Llave activada. Reiniciando...");
+            location.reload();
+        }
+    }
+    
+    function cerrarPanel() { document.getElementById('infoPanel').style.display = 'none'; }
+    cargarDeNube();
+</script>
 </body>
 </html>
+
+						COPIA ACTUALIZADA IDEAL
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA TRAZABILIDAD CULTIGAR - PRO</title>
+    <style>
+        body { font-family: sans-serif; background: #444; margin: 0; padding: 0; }
+        .cabecera { background: white; padding: 8px; position: sticky; top: 0; z-index: 500; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .busqueda-nube-container { display: flex; gap: 5px; align-items: center; max-width: 98%; margin: 0 auto 5px auto; }
+        .buscador { flex-grow: 1; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+        .resumen-stock { background: #e3f2fd; padding: 5px; margin: 2px auto; width: 98%; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 11px; max-height: 60px; overflow-y: auto; border: 1px solid #2196F3; }
+        .stock-item { background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #2196F3; font-weight: bold; color: #0d47a1; }
+        .btn-nube { padding: 10px 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; font-size: 11px; }
+        .btn-subir { background: #4CAF50; }
+        .btn-bajar { background: #2196F3; }
+        .mapa-real { background: white; margin: 10px auto; padding: 10px; border: 1px solid #000; display: block; width: 490px; position: relative; }
+        .mesa { fill: white; stroke: black; stroke-width: 1.2; cursor: pointer; }
+        .ocupada { fill: #c8e6c9; stroke: #2e7d32; }
+        .resaltado { fill: #FF8C00 !important; }
+        .texto-mesa { font-size: 9px; font-weight: bold; pointer-events: none; text-anchor: middle; fill: #000; }
+        #infoPanel { position: fixed; top: 2%; left: 2%; width: 92%; height: 92%; background: #1a1a1a; color: white; padding: 15px; border-radius: 15px; display: none; border: 4px solid #4CAF50; z-index: 10000; box-shadow: 0 0 50px rgba(0,0,0,0.9); overflow-y: auto; }
+        .tabla-lotes { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; background: #222; }
+        .tabla-lotes th { background: #333; color: #4CAF50; padding: 8px; text-align: left; border-bottom: 2px solid #4CAF50; }
+        .tabla-lotes td { padding: 8px; border-bottom: 1px solid #444; }
+        .formulario-lote { background: #333; padding: 15px; border-radius: 10px; margin-top: 15px; border: 1px solid #555; }
+        .formulario-lote input { width: 95%; padding: 10px; margin: 4px 0; border-radius: 5px; border: none; font-size: 16px; display: block; }
+        .label-form { font-size: 11px; color: #aaa; margin-top: 8px; display: block; font-weight: bold; }
+        .btn { padding: 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
+        .btn-guardar { background: #4CAF50; color: white; }
+        .btn-copiar { background: #FF9800; color: white; }
+        .btn-pegar { background: #9C27B0; color: white; }
+        .btn-mini { padding: 6px; border-radius: 4px; border: none; color: white; font-weight: bold; margin-left: 3px; cursor: pointer; font-size: 10px; }
+        .btn-receta { background: #555; color: #fff; padding: 6px; font-size: 10px; width: auto; margin-right: 3px; margin-top: 5px; cursor: pointer; border-radius: 4px; border: 1px solid #777; }
+        .btn-receta:hover { background: #777; }
+    </style>
+</head>
+<body>
+
+<div class="cabecera">
+    <div class="busqueda-nube-container">
+        <input type="text" id="inputBusqueda" class="buscador" placeholder="🔍 Buscar variedad, lote..." onkeyup="buscar()">
+        <button class="btn-nube btn-subir" onclick="subirANube()">⬆ SUBIR</button>
+        <button class="btn-nube btn-bajar" onclick="cargarDeNube()">⬇ BAJAR</button>
+    </div>
+    <div id="resumenStock" class="resumen-stock">Cargando datos...</div>
+</div>
+
+<div class="mapa-real">
+    <svg width="490" height="780" viewBox="0 0 490 780">
+        <text x="245" y="25" style="font-size:18px; font-weight:bold; text-anchor:middle; fill:#1a5d1a;">TRAZABILIDAD CULTIGAR</text>
+        
+        <rect id="m10-48" class="mesa" x="10" y="70" width="40" height="140" onclick="abrirMesa('10-48')" /><text x="30" y="200" class="texto-mesa">10-48</text>
+        <rect id="m11-49" class="mesa" x="55" y="70" width="40" height="140" onclick="abrirMesa('11-49')" /><text x="75" y="200" class="texto-mesa">11-49</text>
+        <rect id="m12-50" class="mesa" x="105" y="70" width="40" height="140" onclick="abrirMesa('12-50')" /><text x="125" y="200" class="texto-mesa">12-50</text>
+        <rect id="m13-51" class="mesa" x="150" y="70" width="40" height="140" onclick="abrirMesa('13-51')" /><text x="170" y="200" class="texto-mesa">13-51</text>
+        <rect id="m7-45" class="mesa" x="15" y="220" width="40" height="65" onclick="abrirMesa('7-45')" /><text x="35" y="275" class="texto-mesa">7-45</text>
+        <rect id="m8-46" class="mesa" x="65" y="220" width="45" height="90" onclick="abrirMesa('8-46')" /><text x="87" y="300" class="texto-mesa">8-46</text>
+        <rect id="m9-47" class="mesa" x="135" y="220" width="38" height="90" onclick="abrirMesa('9-47')" /><text x="154" y="300" class="texto-mesa">9-47</text>
+        <rect id="m4-42" class="mesa" x="10" y="325" width="45" height="200" onclick="abrirMesa('4-42')" /><text x="32" y="515" class="texto-mesa">4-42</text>
+        <rect id="m5-43" class="mesa" x="65" y="325" width="45" height="200" onclick="abrirMesa('5-43')" /><text x="87" y="515" class="texto-mesa">5-43</text>
+        <rect id="m6-44" class="mesa" x="125" y="325" width="45" height="200" onclick="abrirMesa('6-44')" /><text x="147" y="515" class="texto-mesa">6-44</text>
+        <rect id="m1-39" class="mesa" x="10" y="540" width="45" height="210" onclick="abrirMesa('1-39')" /><text x="32" y="740" class="texto-mesa">1-39</text>
+        <rect id="m2-40" class="mesa" x="65" y="540" width="45" height="210" onclick="abrirMesa('2-40')" /><text x="87" y="740" class="texto-mesa">2-40</text>
+        <rect id="m3-41" class="mesa" x="125" y="580" width="45" height="170" onclick="abrirMesa('3-41')" /><text x="147" y="740" class="texto-mesa">3-41</text>
+
+        <rect id="m22-63" class="mesa" x="210" y="70" width="38" height="75" onclick="abrirMesa('22-63')" /><text x="229" y="135" class="texto-mesa">22-63</text>
+        <rect id="m23-64" class="mesa" x="255" y="70" width="38" height="75" onclick="abrirMesa('23-64')" /><text x="274" y="135" class="texto-mesa">23-64</text>
+        <rect id="m24-65" class="mesa" x="300" y="70" width="38" height="75" onclick="abrirMesa('24-65')" /><text x="319" y="135" class="texto-mesa">24-65</text>
+        <rect id="m22-60" class="mesa" x="210" y="155" width="38" height="100" onclick="abrirMesa('22-60')" /><text x="229" y="245" class="texto-mesa">22-60</text>
+        <rect id="m23-61" class="mesa" x="255" y="155" width="38" height="100" onclick="abrirMesa('23-61')" /><text x="274" y="245" class="texto-mesa">23-61</text>
+        <rect id="m24-62" class="mesa" x="300" y="155" width="38" height="100" onclick="abrirMesa('24-62')" /><text x="319" y="245" class="texto-mesa">24-62</text>
+        <rect id="m18-56" class="mesa" x="215" y="360" width="35" height="110" onclick="abrirMesa('18-56')" /><text x="232" y="460" class="texto-mesa">18-56</text>
+        <rect id="m19-57" class="mesa" x="255" y="325" width="38" height="200" onclick="abrirMesa('19-57')" /><text x="274" y="515" class="texto-mesa">19-57</text>
+        <rect id="m20-58" class="mesa" x="300" y="325" width="38" height="200" onclick="abrirMesa('20-58')" /><text x="319" y="515" class="texto-mesa">20-58</text>
+        <rect id="m21-59" class="mesa" x="345" y="325" width="38" height="200" onclick="abrirMesa('21-59')" /><text x="364" y="515" class="texto-mesa">21-59</text>
+        <rect id="m14-52" class="mesa" x="210" y="540" width="38" height="145" onclick="abrirMesa('14-52')" /><text x="229" y="675" class="texto-mesa">14-52</text>
+        <rect id="m15-53" class="mesa" x="255" y="540" width="38" height="145" onclick="abrirMesa('15-53')" /><text x="274" y="675" class="texto-mesa">15-53</text>
+        <rect id="m16-54" class="mesa" x="300" y="540" width="38" height="145" onclick="abrirMesa('16-54')" /><text x="319" y="675" class="texto-mesa">16-54</text>
+        <rect id="m17-55" class="mesa" x="345" y="540" width="38" height="145" onclick="abrirMesa('17-55')" /><text x="364" y="675" class="texto-mesa">17-55</text>
+
+        <text x="440" y="55" style="font-size:14px; font-weight:bold; fill:#2e7d32; text-anchor:middle;">TÚNELES</text>
+        <rect id="m14" class="mesa" x="400" y="70" width="80" height="35" onclick="abrirMesa('14')" /><text x="440" y="92" class="texto-mesa">14</text>
+        <rect id="m13" class="mesa" x="400" y="115" width="80" height="35" onclick="abrirMesa('13')" /><text x="440" y="137" class="texto-mesa">13</text>
+        <rect id="m12" class="mesa" x="400" y="160" width="80" height="35" onclick="abrirMesa('12')" /><text x="440" y="182" class="texto-mesa">12</text>
+        <rect id="m11" class="mesa" x="400" y="205" width="80" height="35" onclick="abrirMesa('11')" /><text x="440" y="227" class="texto-mesa">11</text>
+        <rect id="m10" class="mesa" x="400" y="250" width="80" height="35" onclick="abrirMesa('10')" /><text x="440" y="272" class="texto-mesa">10</text>
+        <rect id="m9" class="mesa" x="400" y="295" width="80" height="35" onclick="abrirMesa('9')" /><text x="440" y="317" class="texto-mesa">9</text>
+        <rect id="m8" class="mesa" x="400" y="340" width="80" height="35" onclick="abrirMesa('8')" /><text x="440" y="362" class="texto-mesa">8</text>
+        <rect id="m7" class="mesa" x="400" y="385" width="80" height="35" onclick="abrirMesa('7')" /><text x="440" y="407" class="texto-mesa">7</text>
+        <rect id="m6" class="mesa" x="400" y="430" width="80" height="35" onclick="abrirMesa('6')" /><text x="440" y="452" class="texto-mesa">6</text>
+        <rect id="m5" class="mesa" x="400" y="475" width="80" height="35" onclick="abrirMesa('5')" /><text x="440" y="497" class="texto-mesa">5</text>
+        <rect id="m4" class="mesa" x="400" y="520" width="80" height="35" onclick="abrirMesa('4')" /><text x="440" y="542" class="texto-mesa">4</text>
+        <rect id="m3" class="mesa" x="400" y="565" width="80" height="35" onclick="abrirMesa('3')" /><text x="440" y="587" class="texto-mesa">3</text>
+        <rect id="m2" class="mesa" x="400" y="610" width="80" height="35" onclick="abrirMesa('2')" /><text x="440" y="632" class="texto-mesa">2</text>
+        <rect id="m1" class="mesa" x="400" y="655" width="80" height="35" onclick="abrirMesa('1')" /><text x="440" y="677" class="texto-mesa">1</text>
+    </svg>
+
+    <div id="infoPanel">
+        <h2 id="tituloMesa" style="margin:0; color:#4CAF50;">Mesa</h2>
+        
+        <table class="tabla-lotes">
+            <thead>
+                <tr><th>Datos</th><th>Caja/Receta</th><th>F.Trabajo</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="listaLotes"></tbody>
+        </table>
+
+        <div class="formulario-lote">
+            <button class="btn btn-pegar" id="btnPegar" onclick="pegarDatos()" style="display:none; margin-bottom:15px;">📋 PEGAR PLANTA MOVIDA AQUÍ</button>
+
+            <h3 id="formTitle" style="margin:0 0 10px 0; font-size:14px; color:#4CAF50;">+ REGISTRO RÁPIDO:</h3>
+            <input type="hidden" id="editIndex" value="-1">
+            
+            <span class="label-form">REFERENCIA</span><input type="text" id="f_ref">
+            <span class="label-form">LOTE</span><input type="text" id="f_lote">
+            <span class="label-form">CANTIDAD BANDEJAS</span><input type="number" id="f_cant">
+            
+            <span class="label-form">BOTONES DE RECETAS RÁPIDAS:</span>
+            <div style="margin-bottom: 5px;">
+                <button type="button" class="btn-receta" onclick="ponerReceta('F8P16FC, 2AG, 0,75 TRIANUM')">TRIANUM</button>
+                <button type="button" class="btn-receta" onclick="ponerReceta('TURBA NEGRA + PERLITA (70/30)')">TURBA/PERL</button>
+                <button type="button" class="btn-receta" onclick="ponerReceta('FIBRA COCO PURA')">COCO PURA</button>
+                <button type="button" class="btn-receta" onclick="ponerReceta('SUSTRATO ESTÁNDAR VIVERO')">ESTÁNDAR</button>
+                <button type="button" class="btn-receta" onclick="ponerReceta('MEZCLA ESPECIAL ESQUEJES')">ESQUEJES</button>
+            </div>
+            <input type="text" id="f_sustrato" placeholder="Escribe o pulsa un botón arriba">
+            
+            <span class="label-form">Nº CAJA JIFFY</span><input type="text" id="f_caja">
+            <span class="label-form">FECHA ENRAIZADO (Cara trasera)</span><input type="date" id="f_enraizado">
+            <span class="label-form">FECHA TRABAJO (Hoy)</span><input type="date" id="f_vivero">
+            
+            <button class="btn btn-guardar" id="btnGuardar" onclick="guardarLote()">+ REGISTRAR EN MAPA</button>
+        </div>
+
+        <button class="btn" style="background:#cc0000; color:white;" onclick="cerrarPanel()">CERRAR PANEL</button>
+        
+        <div id="config-panel" style="margin-top:20px; padding:10px; border:1px solid #4CAF50; background:#e8f5e9; border-radius:8px; color:black;">
+            <p style="margin:0 0 5px 0; font-size:11px; font-weight:bold;">🔐 ACCESO ADMIN:</p>
+            <input type="password" id="input-token" placeholder="Pega el Token ghp_..." style="width:90%; padding:8px; border:1px solid #ccc;">
+            <button onclick="guardarConfig()" style="width:100%; margin-top:5px; background:#2e7d32; color:white; padding:8px; border:none; border-radius:4px; font-weight:bold;">ACTIVAR MI LLAVE</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Todo el script se mantiene igual, solo añado la función auxiliar ponerReceta
+    const GIST_ID = "dc4b1ac9b41655086c76352f03ccfafe";
+    let db = JSON.parse(localStorage.getItem('cultigar_pro_final')) || {};
+    let mesaActual = null;
+    let memoriaCopiada = null; 
+    let ultimosDatos = { ref: "", lote: "", sustrato: "", f_enraizado: "" };
+
+    function ponerReceta(texto) {
+        document.getElementById('f_sustrato').value = texto;
+    }
+
+    // El resto de funciones (abrirMesa, renderLotes, prepararEdicion, copiarParaMover, pegarDatos, guardarLote, subirANube, cargarDeNube, actualizarMapa, buscar, guardarConfig, borrarLote, cerrarPanel) se quedan exactamente como estaban.
+
+    function abrirMesa(id) {
+        mesaActual = id;
+        document.getElementById('tituloMesa').innerText = "Mesa " + id;
+        document.getElementById('btnPegar').style.display = memoriaCopiada ? 'block' : 'none';
+        document.getElementById('editIndex').value = "-1";
+        document.getElementById('btnGuardar').innerText = "+ REGISTRAR EN MAPA";
+        document.getElementById('btnGuardar').style.background = "#4CAF50";
+
+        if(ultimosDatos.ref) {
+            document.getElementById('f_ref').value = ultimosDatos.ref;
+            document.getElementById('f_lote').value = ultimosDatos.lote;
+            document.getElementById('f_sustrato').value = ultimosDatos.sustrato;
+            document.getElementById('f_enraizado').value = ultimosDatos.f_enraizado;
+        }
+        document.getElementById('f_vivero').value = new Date().toISOString().split('T')[0];
+        
+        renderLotes();
+        document.getElementById('infoPanel').style.display = 'block';
+    }
+
+    function renderLotes() {
+        let html = "";
+        (db[mesaActual] || []).forEach((l, index) => {
+            html += `<tr>
+                <td><b>${l.ref}</b><br><small>L-${l.lote}</small></td>
+                <td>Caja: ${l.caja}<br><small>${l.sustrato}</small></td>
+                <td>${l.f_vivero}</td>
+                <td>
+                    <button onclick="prepararEdicion(${index})" class="btn-mini" style="background:#2196F3">EDIT</button>
+                    <button onclick="copiarParaMover(${index})" class="btn-mini btn-copiar" title="Mover">📦</button>
+                    <button onclick="borrarLote(${index})" class="btn-mini" style="background:red;">X</button>
+                </td></tr>`;
+        });
+        document.getElementById('listaLotes').innerHTML = html || "<tr><td colspan='4' style='text-align:center;'>Vacia</td></tr>";
+    }
+
+    function prepararEdicion(index) {
+        let l = db[mesaActual][index];
+        document.getElementById('editIndex').value = index;
+        document.getElementById('f_ref').value = l.ref;
+        document.getElementById('f_lote').value = l.lote;
+        document.getElementById('f_cant').value = l.cant;
+        document.getElementById('f_sustrato').value = l.sustrato;
+        document.getElementById('f_caja').value = l.caja;
+        document.getElementById('f_enraizado').value = l.f_enraizado;
+        document.getElementById('f_vivero').value = l.f_vivero;
+        
+        document.getElementById('btnGuardar').innerText = "💾 ACTUALIZAR LOTE";
+        document.getElementById('btnGuardar').style.background = "#2196F3";
+        document.getElementById('formTitle').innerText = "📝 EDITANDO LOTE:";
+    }
+
+    function copiarParaMover(index) {
+        memoriaCopiada = db[mesaActual][index];
+        db[mesaActual].splice(index, 1);
+        if(db[mesaActual].length === 0) delete db[mesaActual];
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        alert("Planta recogida en memoria. Abre la mesa de destino y dale a PEGAR.");
+        renderLotes();
+        actualizarMapa();
+    }
+
+    function pegarDatos() {
+        if(!memoriaCopiada) return;
+        if(!db[mesaActual]) db[mesaActual] = [];
+        db[mesaActual].push(memoriaCopiada);
+        memoriaCopiada = null;
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        subirANube();
+        renderLotes();
+        actualizarMapa();
+        document.getElementById('btnPegar').style.display = 'none';
+    }
+
+    function guardarLote() {
+        let idx = parseInt(document.getElementById('editIndex').value);
+        let nuevo = {
+            ref: document.getElementById('f_ref').value.toUpperCase(),
+            lote: document.getElementById('f_lote').value.toUpperCase(),
+            caja: document.getElementById('f_caja').value.toUpperCase(),
+            sustrato: document.getElementById('f_sustrato').value.toUpperCase(),
+            cant: document.getElementById('f_cant').value,
+            f_enraizado: document.getElementById('f_enraizado').value,
+            f_vivero: document.getElementById('f_vivero').value
+        };
+
+        if(!nuevo.ref) return alert("Falta la Referencia");
+        if(!db[mesaActual]) db[mesaActual] = [];
+        
+        if(idx > -1) {
+            db[mesaActual][idx] = nuevo;
+            document.getElementById('editIndex').value = "-1";
+            document.getElementById('btnGuardar').innerText = "+ REGISTRAR EN MAPA";
+            document.getElementById('btnGuardar').style.background = "#4CAF50";
+            document.getElementById('formTitle').innerText = "+ REGISTRO RÁPIDO:";
+        } else {
+            db[mesaActual].push(nuevo);
+        }
+
+        ultimosDatos = { ref: nuevo.ref, lote: nuevo.lote, sustrato: nuevo.sustrato, f_enraizado: nuevo.f_enraizado };
+        localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+        subirANube();
+        renderLotes();
+        actualizarMapa();
+        document.getElementById('f_caja').value = "";
+        document.getElementById('f_cant').value = "";
+    }
+
+    async function subirANube() {
+        const token = localStorage.getItem('github_token');
+        if(!token) return console.log("Sin token");
+        try {
+            await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `token ${token}` },
+                body: JSON.stringify({ files: { "cultigar_db.json": { content: JSON.stringify(db) } } })
+            });
+        } catch (e) { console.error("Error nube"); }
+    }
+
+    async function cargarDeNube() {
+        try {
+            const res = await fetch(`https://api.github.com/gists/${GIST_ID}?cb=${Date.now()}`);
+            const json = await res.json();
+            db = JSON.parse(json.files["cultigar_db.json"].content);
+            localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+            actualizarMapa();
+        } catch (e) { console.log("Error cargando"); }
+    }
+
+    function actualizarMapa() {
+        let totales = {}; let granTotal = 0;
+        document.querySelectorAll('.mesa').forEach(m => {
+            let id = m.id.substring(1);
+            if(db[id]) { 
+                m.classList.add('ocupada'); 
+                db[id].forEach(l => {
+                    totales[l.ref] = (totales[l.ref] || 0) + parseInt(l.cant || 0);
+                    granTotal += parseInt(l.cant || 0);
+                });
+            } else m.classList.remove('ocupada');
+        });
+        let res = `<div class="stock-item" style="background:#4CAF50; color:white">TOTAL: ${granTotal}</div>`;
+        for(let r in totales) res += `<div class="stock-item">${r}: ${totales[r]}</div>`;
+        document.getElementById('resumenStock').innerHTML = res || "Vivero Vacío";
+    }
+
+    function buscar() {
+        let t = document.getElementById('inputBusqueda').value.toUpperCase();
+        document.querySelectorAll('.mesa').forEach(m => m.classList.remove('resaltado'));
+        if(!t) return;
+        for(let id in db) {
+            if(db[id].some(l => l.ref.includes(t) || l.lote.includes(t))) {
+                let el = document.getElementById('m'+id); if(el) el.classList.add('resaltado');
+            }
+        }
+    }
+
+    function guardarConfig() {
+        const t = document.getElementById('input-token').value.trim();
+        if(t) {
+            localStorage.setItem('github_token', t);
+            alert("Llave activada. Reiniciando...");
+            location.reload();
+        }
+    }
+    
+    function borrarLote(index) {
+        if(confirm("¿Seguro que quieres borrar este lote?")) {
+            db[mesaActual].splice(index, 1);
+            if(db[mesaActual].length === 0) delete db[mesaActual];
+            localStorage.setItem('cultigar_pro_final', JSON.stringify(db));
+            subirANube();
+            renderLotes();
+            actualizarMapa();
+        }
+    }
+
+    function cerrarPanel() { document.getElementById('infoPanel').style.display = 'none'; }
+    cargarDeNube();
+</script>
+</body>
+</html>
+
