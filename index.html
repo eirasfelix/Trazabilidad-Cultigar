@@ -420,7 +420,12 @@
         if (admin) {
             const libres = IDS_SENSORES.filter(sensor => !DB_SENSORES.asignaciones[sensor]);
             const opciones = libres.length > 0
-                ? libres.map(sensor => `<option value="${sensor}">${sensor} (libre)</option>`).join('')
+                ? libres.map(sensor => {
+                    const lec = DB_SENSORES.lecturas ? DB_SENSORES.lecturas[sensor] : null;
+                    const expirado = !lec || esLecturaExpirada(lec.hora);
+                    const estado = (!expirado && lec && lec.valor !== undefined) ? `🟢 Activo ${lec.valor}% (${lec.hora})` : `⚪ Sin señal reciente`;
+                    return `<option value="${sensor}">${sensor} — ${estado}</option>`;
+                }).join('')
                 : '<option value="">(Todos los sensores están ubicados)</option>';
             const btnEstado = libres.length === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
             controlesAsignacion = `
@@ -517,16 +522,21 @@
             // Construir la etiqueta visible en el mapa: "S3: 0%" y la hora justo debajo
             const primerSensor = sensores[0];
             const primerLec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[primerSensor]) ? DB_SENSORES.lecturas[primerSensor] : null;
-            const esCritico = (primerLec && primerLec.valor !== undefined && primerLec.valor < 10);
-            
-            const valStr = (primerLec && primerLec.valor !== undefined) ? `${primerLec.valor}%` : '--%';
-            const textoL1 = `${primerSensor}: ${valStr}${esCritico ? ' ⚠️' : ''}`;
             const horaStr = (primerLec && primerLec.hora) ? primerLec.hora : '--:--';
+            const expirado = !primerLec || esLecturaExpirada(horaStr);
+            const esCritico = (!expirado && primerLec && primerLec.valor !== undefined && primerLec.valor < 10);
 
-            // Color del indicador según el valor del sensor
+            let textoL1 = "";
             let colorFondo = '#1b4f72';
             let colorBorde = '#5dade2';
-            if (primerLec && primerLec.valor !== undefined) {
+
+            if (expirado) {
+                textoL1 = `${primerSensor}: ⚠️ SIN PILA`;
+                colorFondo = '#4a235a'; // Púrpura oscuro para aviso de batería/sin señal
+                colorBorde = '#f39c12'; // Borde ámbar
+            } else {
+                const valStr = (primerLec && primerLec.valor !== undefined) ? `${primerLec.valor}%` : '--%';
+                textoL1 = `${primerSensor}: ${valStr}${esCritico ? ' ⚠️' : ''}`;
                 if (primerLec.valor < 10) {
                     colorFondo = '#922b21'; // Rojo sequedad crítica (<10%)
                     colorBorde = '#e74c3c';
@@ -589,11 +599,12 @@
     }
 
     function verificarAlertasSensores() {
+        if (alarmasSilenciadas) return;
         let alertasCriticas = [];
         IDS_SENSORES.forEach(sensor => {
             const mesa = DB_SENSORES.asignaciones[sensor];
             const lec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[sensor]) ? DB_SENSORES.lecturas[sensor] : null;
-            if (mesa && lec && lec.valor !== undefined && lec.valor < 10) {
+            if (mesa && lec && lec.valor !== undefined && lec.valor < 10 && !esLecturaExpirada(lec.hora)) {
                 alertasCriticas.push({ sensor, mesa, valor: lec.valor, hora: lec.hora || '--:--' });
             }
         });
@@ -603,7 +614,7 @@
 
         if (alertasCriticas.length > 0) {
             const txt = alertasCriticas.map(a => `Mesa ${a.mesa} (${a.sensor}: ${a.valor}% - ${a.hora})`).join(' | ');
-            banner.innerHTML = `🚨 <b>ALERTA DE RIEGO CRÍTICO:</b> ${txt} — ¡Atención urgente!`;
+            banner.innerHTML = `🚨 <b>ALERTA DE RIEGO CRÍTICO:</b> ${txt} <button onclick="silenciarAlarmas()" style="margin-left:10px; padding:3px 8px; border:none; border-radius:4px; background:white; color:#922b21; font-weight:bold; cursor:pointer;">🔕 Silenciar</button>`;
             banner.style.display = 'block';
             dispararNotificacionMovil(alertasCriticas[0]);
         } else {
@@ -1124,6 +1135,24 @@
         }
     }
 
+    function esLecturaExpirada(horaStr) {
+        if (!horaStr || horaStr === "--:--") return false;
+        const partes = horaStr.split(':');
+        if (partes.length < 2) return false;
+        const ahora = new Date();
+        const minActual = ahora.getHours() * 60 + ahora.getMinutes();
+        const minLectura = parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
+        let diff = minActual - minLectura;
+        if (diff < 0) diff += 1440; // cruce de medianoche
+        return diff > 60; // más de 60 minutos sin señal
+    }
+
+    let alarmasSilenciadas = false;
+    function silenciarAlarmas() {
+        alarmasSilenciadas = true;
+        const banner = document.getElementById('bannerAlertaRiego');
+        if (banner) banner.style.display = 'none';
+    }
     function esModoAdmin() {
         return localStorage.getItem('culti_admin_activo') === 'true' || Boolean(localStorage.getItem('github_token'));
     }
