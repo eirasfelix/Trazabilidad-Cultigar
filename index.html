@@ -186,8 +186,13 @@
         .fila-asignacion-sensor select { flex: 1; min-width: 0; padding: 9px; border-radius: 5px; }
         .sensor-asignado { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #445; }
         .sensor-badge { pointer-events: none; }
-        .sensor-badge rect { fill: #1f618d; stroke: white; stroke-width: 1; }
-        .sensor-badge text { fill: white; font-size: 9px; font-weight: bold; text-anchor: middle; }
+        .sensor-badge rect { stroke-width: 1.2; }
+        .sensor-badge text { fill: white; text-anchor: middle; font-family: sans-serif; }
+        @keyframes pulsoAlerta {
+            0% { background-color: #c0392b; }
+            50% { background-color: #7b241c; }
+            100% { background-color: #c0392b; }
+        }
     </style>
 </head>
 <body>
@@ -199,6 +204,8 @@
     <button class="btn-nube" style="background: #2980b9;" onclick="bajarDatos()" title="Descargar de Nube">⬇</button>
     <button id="btnModoAdmin" class="btn-nube" style="background: #555;" onclick="toggleModoAdmin()" title="Modo Consulta / Administrador">🔒 CONSULTA</button>
 </div>
+
+<div id="bannerAlertaRiego" style="display:none; background:#c0392b; color:white; padding:8px 12px; text-align:center; font-weight:bold; font-size:12px; animation: pulsoAlerta 2s infinite; box-shadow: 0 2px 6px rgba(0,0,0,0.5);"></div>
 
 <div class="seccion-mapa">
     <h3 class="titulo-mapa" style="color: var(--verde-cultigar);">Mapa 1: Trazabilidad</h3>
@@ -517,24 +524,24 @@
             const my = Number(objetivo.getAttribute('y'));
             const mw = Number(objetivo.getAttribute('width'));
 
-            // Construir la etiqueta visible en el mapa: "S3: 0%"
-            const etiquetas = sensores.map(s => {
-                const lec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[s]) ? DB_SENSORES.lecturas[s] : null;
-                const val = (lec && lec.valor !== undefined) ? `${lec.valor}%` : '--%';
-                return `${s}:${val}`;
-            });
-            const textoEtiqueta = etiquetas.join(' ');
+            // Construir la etiqueta visible en el mapa: "S3: 0%" y la hora justo debajo
+            const primerSensor = sensores[0];
+            const primerLec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[primerSensor]) ? DB_SENSORES.lecturas[primerSensor] : null;
+            const esCritico = (primerLec && primerLec.valor !== undefined && primerLec.valor < 10);
+            
+            const valStr = (primerLec && primerLec.valor !== undefined) ? `${primerLec.valor}%` : '--%';
+            const textoL1 = `${primerSensor}: ${valStr}${esCritico ? ' ⚠️' : ''}`;
+            const horaStr = (primerLec && primerLec.hora) ? primerLec.hora : '--:--';
 
             // Color del indicador según el valor del sensor
             let colorFondo = '#1b4f72';
             let colorBorde = '#5dade2';
-            const primerLec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[sensores[0]]) ? DB_SENSORES.lecturas[sensores[0]] : null;
             if (primerLec && primerLec.valor !== undefined) {
                 if (primerLec.valor < 10) {
-                    colorFondo = '#922b21'; // Rojo sequedad crítica
+                    colorFondo = '#922b21'; // Rojo sequedad crítica (<10%)
                     colorBorde = '#e74c3c';
                 } else if (primerLec.valor <= 25) {
-                    colorFondo = '#b9770e'; // Naranja prevención
+                    colorFondo = '#b9770e'; // Naranja prevención (<=25%)
                     colorBorde = '#f39c12';
                 } else {
                     colorFondo = '#196f3d'; // Verde humedad correcta
@@ -542,9 +549,10 @@
                 }
             }
 
-            const ancho = Math.min(mw - 2, Math.max(34, textoEtiqueta.length * 6 + 6));
+            const ancho = Math.min(mw - 2, Math.max(36, textoL1.length * 6 + 6));
             const x = mx + (mw - ancho) / 2;
             const y = my + 2;
+            const alto = 25;
 
             const grupo = document.createElementNS(ns, 'g');
             grupo.setAttribute('class', 'sensor-badge');
@@ -553,20 +561,28 @@
             fondo.setAttribute('x', x);
             fondo.setAttribute('y', y);
             fondo.setAttribute('width', ancho);
-            fondo.setAttribute('height', 15);
-            fondo.setAttribute('rx', 3);
+            fondo.setAttribute('height', alto);
+            fondo.setAttribute('rx', 3.5);
             fondo.setAttribute('fill', colorFondo);
             fondo.setAttribute('stroke', colorBorde);
-            fondo.setAttribute('stroke-width', '1');
+            fondo.setAttribute('stroke-width', esCritico ? '1.8' : '1');
 
-            const texto = document.createElementNS(ns, 'text');
-            texto.setAttribute('x', x + ancho / 2);
-            texto.setAttribute('y', y + 11);
-            texto.setAttribute('fill', '#ffffff');
-            texto.setAttribute('font-size', '9.5px');
-            texto.setAttribute('font-weight', 'bold');
-            texto.setAttribute('text-anchor', 'middle');
-            texto.textContent = textoEtiqueta;
+            // Línea 1: Sensor y valor con alarma
+            const texto1 = document.createElementNS(ns, 'text');
+            texto1.setAttribute('x', x + ancho / 2);
+            texto1.setAttribute('y', y + 10.5);
+            texto1.setAttribute('fill', '#ffffff');
+            texto1.setAttribute('font-size', '9.5px');
+            texto1.setAttribute('font-weight', 'bold');
+            texto1.textContent = textoL1;
+
+            // Línea 2: Hora de la lectura justo debajo
+            const texto2 = document.createElementNS(ns, 'text');
+            texto2.setAttribute('x', x + ancho / 2);
+            texto2.setAttribute('y', y + 21);
+            texto2.setAttribute('fill', '#f0f3f4');
+            texto2.setAttribute('font-size', '8px');
+            texto2.textContent = horaStr;
 
             const titulo = document.createElementNS(ns, 'title');
             const detalles = sensores.map(s => {
@@ -575,9 +591,52 @@
             }).join(' | ');
             titulo.textContent = `💧 Sensor en mesa ${mesa}: ${detalles}`;
 
-            grupo.append(fondo, texto, titulo);
+            grupo.append(fondo, texto1, texto2, titulo);
             svg.appendChild(grupo);
         });
+
+        verificarAlertasSensores();
+    }
+
+    function verificarAlertasSensores() {
+        let alertasCriticas = [];
+        IDS_SENSORES.forEach(sensor => {
+            const mesa = DB_SENSORES.asignaciones[sensor];
+            const lec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[sensor]) ? DB_SENSORES.lecturas[sensor] : null;
+            if (mesa && lec && lec.valor !== undefined && lec.valor < 10) {
+                alertasCriticas.push({ sensor, mesa, valor: lec.valor, hora: lec.hora || '--:--' });
+            }
+        });
+
+        const banner = document.getElementById('bannerAlertaRiego');
+        if (!banner) return;
+
+        if (alertasCriticas.length > 0) {
+            const txt = alertasCriticas.map(a => `Mesa ${a.mesa} (${a.sensor}: ${a.valor}% - ${a.hora})`).join(' | ');
+            banner.innerHTML = `🚨 <b>ALERTA DE RIEGO CRÍTICO:</b> ${txt} — ¡Atención urgente!`;
+            banner.style.display = 'block';
+            dispararNotificacionMovil(alertasCriticas[0]);
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+
+    function dispararNotificacionMovil(alerta) {
+        if ("vibrate" in navigator) {
+            try { navigator.vibrate([300, 150, 300]); } catch(e) {}
+        }
+        if ("Notification" in window) {
+            if (Notification.permission === "granted") {
+                try {
+                    new Notification("🚨 ALERTA RIEGO CULTIGAR", {
+                        body: `Mesa ${alerta.mesa}: ${alerta.sensor} al ${alerta.valor}% (${alerta.hora}). ¡Requiere riego!`,
+                        icon: "https://eirasfelix.github.io/Trazabilidad-Cultigar/favicon.ico"
+                    });
+                } catch(e) {}
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+        }
     }
 
     const GEOMETRIA = [
