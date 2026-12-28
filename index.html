@@ -621,9 +621,39 @@
         }
     }
 
+    let ultimoTonoAlarma = 0;
+    function sonarTonoAlarma() {
+        const ahora = Date.now();
+        if (ahora - ultimoTonoAlarma < 30000) return; // Máximo un tono cada 30s para no molestar
+        ultimoTonoAlarma = ahora;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            // Doble pitido de aviso acústico
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.15);
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.3);
+            osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.45);
+
+            gain.gain.setValueAtTime(0.35, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.65);
+
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.65);
+        } catch(e) {}
+    }
+
     function dispararNotificacionMovil(alerta) {
+        sonarTonoAlarma();
         if ("vibrate" in navigator) {
-            try { navigator.vibrate([300, 150, 300]); } catch(e) {}
+            try { navigator.vibrate([400, 200, 400]); } catch(e) {}
         }
         if ("Notification" in window) {
             if (Notification.permission === "granted") {
