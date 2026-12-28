@@ -391,16 +391,6 @@
             if (mesa !== undefined && mesa !== null && String(mesa).trim() !== "") asignacionesValidas[sensor] = String(mesa);
         });
         DB_SENSORES.asignaciones = asignacionesValidas;
-
-        // Si aún no hay lecturas cargadas, inicializamos con los valores de prueba de se.txt
-        if (Object.keys(DB_SENSORES.lecturas).length === 0) {
-            DB_SENSORES.lecturas = {
-                S1: { valor: 63, hora: "18:45" },
-                S2: { valor: 45, hora: "18:45" },
-                S3: { valor: 78, hora: "18:45" },
-                S4: { valor: 32, hora: "18:45" }
-            };
-        }
     }
 
     function mostrarSensoresMesa() {
@@ -1074,7 +1064,7 @@
                     "cultigar_db.json": { content: JSON.stringify(DB_TRAZA) },
                     "cultigar_fito.json": { content: JSON.stringify(DB_FITO) },
                     "cultigar_pedidos.json": { content: JSON.stringify(DB_PEDIDOS) },
-                    "cultigar_sensores.json": { content: JSON.stringify(DB_SENSORES) }
+                    "cultigar_sensores.json": { content: JSON.stringify({ asignaciones: DB_SENSORES.asignaciones }) }
                 }})
             });
         } catch(e) {}
@@ -1087,7 +1077,32 @@
             if(data.files["cultigar_db.json"]) DB_TRAZA = JSON.parse(data.files["cultigar_db.json"].content);
             if(data.files["cultigar_fito.json"]) DB_FITO = JSON.parse(data.files["cultigar_fito.json"].content);
             if(data.files["cultigar_pedidos.json"]) DB_PEDIDOS = JSON.parse(data.files["cultigar_pedidos.json"].content);
-            if(data.files["cultigar_sensores.json"]) DB_SENSORES = JSON.parse(data.files["cultigar_sensores.json"].content);
+            
+            // Cargar asignaciones de mesas
+            if(data.files["cultigar_sensores.json"]) {
+                try {
+                    const cSens = JSON.parse(data.files["cultigar_sensores.json"].content);
+                    if (cSens && typeof cSens === 'object') {
+                        const asig = cSens.asignaciones || cSens;
+                        if (asig && Object.keys(asig).length > 0) {
+                            DB_SENSORES.asignaciones = asig;
+                            localStorage.setItem('culti_sensores', JSON.stringify(DB_SENSORES));
+                        }
+                        if (cSens.lecturas) DB_SENSORES.lecturas = cSens.lecturas;
+                    }
+                } catch(e) {}
+            }
+
+            // Cargar lecturas en vivo enviadas por la Caja Azul (ESP32)
+            if(data.files["cultigar_lecturas.json"]) {
+                try {
+                    const cLec = JSON.parse(data.files["cultigar_lecturas.json"].content);
+                    if (cLec && typeof cLec === 'object') {
+                        DB_SENSORES.lecturas = cLec;
+                    }
+                } catch(e) {}
+            }
+
             normalizarDBFito();
             normalizarDBSensores();
             actualizarColoresMapas();
@@ -1155,7 +1170,14 @@
         }
     }
 
-    window.onload = () => { normalizarDBSensores(); inicializarMapas(); bajarDatos(); actualizarBotonAdmin(); };
+    window.onload = () => {
+        normalizarDBSensores();
+        inicializarMapas();
+        bajarDatos();
+        actualizarBotonAdmin();
+        // Refrescar automáticamente cada 30 segundos sin necesidad de recargar la página
+        setInterval(bajarDatos, 30000);
+    };
 </script>
 </body>
 </html>
