@@ -195,8 +195,9 @@
 <div class="header-sticky">
     <input type="text" id="buscador" class="input-busqueda" placeholder="🔍 Buscar Variedad..." onkeyup="ejecutarBusqueda()">
     <button id="btnAlerta" class="btn-alerta-principal" onclick="abrirAvisosGlobal()">📅 SIN DATOS</button>
-    <button class="btn-nube" style="background: #27ae60;" onclick="subirDatos()">⬆</button>
-    <button class="btn-nube" style="background: #2980b9;" onclick="bajarDatos()">⬇</button>
+    <button class="btn-nube" style="background: #27ae60;" onclick="subirDatos()" title="Subir a Nube">⬆</button>
+    <button class="btn-nube" style="background: #2980b9;" onclick="bajarDatos()" title="Descargar de Nube">⬇</button>
+    <button id="btnModoAdmin" class="btn-nube" style="background: #555;" onclick="toggleModoAdmin()" title="Modo Consulta / Administrador">🔒 CONSULTA</button>
 </div>
 
 <div class="seccion-mapa">
@@ -219,15 +220,17 @@
         <thead><tr><th>Ref</th><th>Lote</th><th>Bnd</th><th>Acción</th></tr></thead>
         <tbody id="tablaCuerpoMesa"></tbody>
     </table>
-    <div class="form-group"><label>Variedad</label><input type="text" id="f_ref"></div>
-    <div class="form-group"><label>Lote</label><input type="text" id="f_lote"></div>
-    <div class="flex-row">
-        <div class="form-group"><label>Nº Bnd</label><input type="number" id="f_num_bandejas"></div>
-        <div class="form-group"><label>Tipo</label><input type="text" id="f_tipo_bandeja" list="op_bnd"><datalist id="op_bnd"><option value="40"><option value="60"><option value="84"></datalist></div>
-    </div>
-    <div style="display:flex; gap:5px;">
-        <button id="btnGuardarTraza" class="btn-guardar" style="background: var(--verde-cultigar); flex:2;" onclick="guardarRegistroTrazabilidad()">💾 GUARDAR</button>
-        <button id="btnRejuntarTraza" class="btn-guardar" style="background: #555; flex:1;" onclick="toggleRejuntarTraza()">⬜ REJUNTAR</button>
+    <div id="controlesEdicionTraza">
+        <div class="form-group"><label>Variedad</label><input type="text" id="f_ref"></div>
+        <div class="form-group"><label>Lote</label><input type="text" id="f_lote"></div>
+        <div class="flex-row">
+            <div class="form-group"><label>Nº Bnd</label><input type="number" id="f_num_bandejas"></div>
+            <div class="form-group"><label>Tipo</label><input type="text" id="f_tipo_bandeja" list="op_bnd"><datalist id="op_bnd"><option value="40"><option value="60"><option value="84"></datalist></div>
+        </div>
+        <div style="display:flex; gap:5px;">
+            <button id="btnGuardarTraza" class="btn-guardar" style="background: var(--verde-cultigar); flex:2;" onclick="guardarRegistroTrazabilidad()">💾 GUARDAR</button>
+            <button id="btnRejuntarTraza" class="btn-guardar" style="background: #555; flex:1;" onclick="toggleRejuntarTraza()">⬜ REJUNTAR</button>
+        </div>
     </div>
     <button class="btn-guardar btn-cerrar" onclick="cerrarModales()">CERRAR</button>
 </div>
@@ -397,6 +400,7 @@
         const zona = document.getElementById('zonaSensoresMesa');
         if (!zona || !mesaSeleccionada) return;
         const asignados = IDS_SENSORES.filter(sensor => DB_SENSORES.asignaciones[sensor] === String(mesaSeleccionada));
+        const admin = esModoAdmin();
         const filas = asignados.map(sensor => {
             const lectura = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[sensor]) ? DB_SENSORES.lecturas[sensor] : null;
             let infoLectura = "";
@@ -407,26 +411,36 @@
             } else {
                 infoLectura = ` - <span style="color:#888; font-size:11px;">(sin lectura)</span>`;
             }
+            const btnQuitar = admin ? `<button class="btn-accion" onclick="quitarSensorMesa('${sensor}')">QUITAR</button>` : '';
             return `
             <div class="sensor-asignado" data-sensor="${sensor}">
                 <span>💧 <b>${sensor}</b>${infoLectura}</span>
-                <button class="btn-accion" onclick="quitarSensorMesa('${sensor}')">QUITAR</button>
+                ${btnQuitar}
             </div>`;
         }).join('');
-        const opciones = IDS_SENSORES.map(sensor => {
-            const mesaActual = DB_SENSORES.asignaciones[sensor];
-            const ubicacion = mesaActual ? ` (ahora en mesa ${mesaActual})` : ' (libre)';
-            return `<option value="${sensor}">${sensor}${ubicacion}</option>`;
-        }).join('');
+
+        let controlesAsignacion = "";
+        if (admin) {
+            const libres = IDS_SENSORES.filter(sensor => !DB_SENSORES.asignaciones[sensor]);
+            const opciones = libres.length > 0
+                ? libres.map(sensor => `<option value="${sensor}">${sensor} (libre)</option>`).join('')
+                : '<option value="">(Todos los sensores están ubicados)</option>';
+            const btnEstado = libres.length === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
+            controlesAsignacion = `
+                <div class="fila-asignacion-sensor">
+                    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">${opciones}</select>
+                    <button class="btn-accion" ${btnEstado} onclick="asignarSensorMesa()">ASIGNAR SENSOR</button>
+                </div>
+                <p style="color:#bbb; font-size:11px;">Solo puedes asignar sensores libres. Si un sensor ya está ubicado en otra mesa, debes ir a esa mesa y pulsar QUITAR para liberarlo.</p>`;
+        } else {
+            controlesAsignacion = `<p style="color:#aaa; font-size:11px; margin-top:8px;">👁️ Vista de consulta (solo lectura). Para asignar o mover sensores, pulsa 🔒 arriba.</p>`;
+        }
+
         zona.innerHTML = `
             <div class="panel-sensores-mesa">
                 <strong>💧 Sensores de riego en esta mesa</strong>
                 ${filas || '<p>Ningún sensor asignado a esta mesa.</p>'}
-                <div class="fila-asignacion-sensor">
-                    <select id="selectorSensorMesa" aria-label="Seleccionar sensor">${opciones}</select>
-                    <button class="btn-accion" onclick="asignarSensorMesa()">ASIGNAR / MOVER</button>
-                </div>
-                <p style="color:#bbb; font-size:11px;">Un sensor solo puede estar asignado a una mesa a la vez. Si lo mueves, la app pedirá confirmación.</p>
+                ${controlesAsignacion}
             </div>`;
     }
 
@@ -467,11 +481,10 @@
         const sensor = selector ? selector.value : '';
         if (!IDS_SENSORES.includes(sensor)) return;
         const mesaAnterior = DB_SENSORES.asignaciones[sensor];
-        if (mesaAnterior === String(mesaSeleccionada)) {
-            alert(`${sensor} ya está asignado a la mesa ${mesaSeleccionada}.`);
+        if (mesaAnterior) {
+            alert(`${sensor} ya está ubicado en la mesa ${mesaAnterior}.\nPara moverlo, ve primero a la mesa ${mesaAnterior} y pulsa QUITAR.`);
             return;
         }
-        if (mesaAnterior && !confirm(`¿Mover ${sensor} de la mesa ${mesaAnterior} a la mesa ${mesaSeleccionada}?`)) return;
         DB_SENSORES.asignaciones[sensor] = String(mesaSeleccionada);
         persistirSensores();
         mostrarSensoresMesa();
@@ -500,20 +513,68 @@
         Object.entries(porMesa).forEach(([mesa, sensores]) => {
             const objetivo = document.getElementById(`t-${mesa}`);
             if (!objetivo) return;
-            const x = Number(objetivo.getAttribute('x')) + 2;
-            const y = Number(objetivo.getAttribute('y')) + 2;
-            const etiqueta = sensores.length === 1 ? sensores[0] : `${sensores[0]}+${sensores.length - 1}`;
-            const ancho = etiqueta.length * 6 + 8;
+            const mx = Number(objetivo.getAttribute('x'));
+            const my = Number(objetivo.getAttribute('y'));
+            const mw = Number(objetivo.getAttribute('width'));
+
+            // Construir la etiqueta visible en el mapa: "S3: 0%"
+            const etiquetas = sensores.map(s => {
+                const lec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[s]) ? DB_SENSORES.lecturas[s] : null;
+                const val = (lec && lec.valor !== undefined) ? `${lec.valor}%` : '--%';
+                return `${s}:${val}`;
+            });
+            const textoEtiqueta = etiquetas.join(' ');
+
+            // Color del indicador según el valor del sensor
+            let colorFondo = '#1b4f72';
+            let colorBorde = '#5dade2';
+            const primerLec = (DB_SENSORES.lecturas && DB_SENSORES.lecturas[sensores[0]]) ? DB_SENSORES.lecturas[sensores[0]] : null;
+            if (primerLec && primerLec.valor !== undefined) {
+                if (primerLec.valor < 10) {
+                    colorFondo = '#922b21'; // Rojo sequedad crítica
+                    colorBorde = '#e74c3c';
+                } else if (primerLec.valor <= 25) {
+                    colorFondo = '#b9770e'; // Naranja prevención
+                    colorBorde = '#f39c12';
+                } else {
+                    colorFondo = '#196f3d'; // Verde humedad correcta
+                    colorBorde = '#2ecc71';
+                }
+            }
+
+            const ancho = Math.min(mw - 2, Math.max(34, textoEtiqueta.length * 6 + 6));
+            const x = mx + (mw - ancho) / 2;
+            const y = my + 2;
+
             const grupo = document.createElementNS(ns, 'g');
             grupo.setAttribute('class', 'sensor-badge');
+
             const fondo = document.createElementNS(ns, 'rect');
-            fondo.setAttribute('x', x); fondo.setAttribute('y', y);
-            fondo.setAttribute('width', ancho); fondo.setAttribute('height', 15); fondo.setAttribute('rx', 4);
+            fondo.setAttribute('x', x);
+            fondo.setAttribute('y', y);
+            fondo.setAttribute('width', ancho);
+            fondo.setAttribute('height', 15);
+            fondo.setAttribute('rx', 3);
+            fondo.setAttribute('fill', colorFondo);
+            fondo.setAttribute('stroke', colorBorde);
+            fondo.setAttribute('stroke-width', '1');
+
             const texto = document.createElementNS(ns, 'text');
-            texto.setAttribute('x', x + ancho / 2); texto.setAttribute('y', y + 10.5);
-            texto.textContent = etiqueta;
+            texto.setAttribute('x', x + ancho / 2);
+            texto.setAttribute('y', y + 11);
+            texto.setAttribute('fill', '#ffffff');
+            texto.setAttribute('font-size', '9.5px');
+            texto.setAttribute('font-weight', 'bold');
+            texto.setAttribute('text-anchor', 'middle');
+            texto.textContent = textoEtiqueta;
+
             const titulo = document.createElementNS(ns, 'title');
-            titulo.textContent = `Sensores asignados: ${sensores.join(', ')}`;
+            const detalles = sensores.map(s => {
+                const l = DB_SENSORES.lecturas ? DB_SENSORES.lecturas[s] : null;
+                return l ? `${s}: ${l.valor}% (${l.hora || '--:--'})` : `${s}: sin lectura`;
+            }).join(' | ');
+            titulo.textContent = `💧 Sensor en mesa ${mesa}: ${detalles}`;
+
             grupo.append(fondo, texto, titulo);
             svg.appendChild(grupo);
         });
@@ -596,18 +657,21 @@
     function mostrarTablaTraza() {
         let html = ""; let mesa = DB_TRAZA[mesaSeleccionada] || { items: [], rej: false };
         let datos = Array.isArray(mesa) ? mesa : (mesa.items || []);
+        const admin = esModoAdmin();
         datos.forEach((r, i) => {
-            html += `<tr><td>${r.ref}</td><td>${r.lote}</td><td>${r.num_bandejas}</td>
-                <td style="display:flex; gap:3px;">
+            const botonesAccion = admin ? `
                     <button class="btn-accion" onclick="editarTraza(${i})">✏️</button>
                     <button class="btn-accion" onclick="cortarLote(${i}, 'traza')">📦</button>
-                    <button class="btn-accion" onclick="borrarTraza(${i})">🗑️</button>
-                </td></tr>`;
+                    <button class="btn-accion" onclick="borrarTraza(${i})">🗑️</button>` : `<span style="color:#777;">-</span>`;
+            html += `<tr><td>${r.ref}</td><td>${r.lote}</td><td>${r.num_bandejas}</td>
+                <td style="display:flex; gap:3px;">${botonesAccion}</td></tr>`;
         });
         document.getElementById('mesaTitulo').innerText = "Mesa " + mesaSeleccionada;
         document.getElementById('tablaCuerpoMesa').innerHTML = html || "<tr><td colspan='4'>Mesa vacía</td></tr>";
+        const ctrlTraza = document.getElementById('controlesEdicionTraza');
+        if (ctrlTraza) ctrlTraza.style.display = admin ? "block" : "none";
         document.getElementById('btnRejuntarTraza').style.background = mesa.rej ? "var(--azul-log)" : "#555";
-        document.getElementById('zonaPegarTraza').innerHTML = portapapeles ? `<button class="btn-guardar" style="background:var(--purpura);" onclick="pegarEnTraza()">📋 PEGAR AQUÍ</button>` : "";
+        document.getElementById('zonaPegarTraza').innerHTML = (admin && portapapeles) ? `<button class="btn-guardar" style="background:var(--purpura);" onclick="pegarEnTraza()">📋 PEGAR AQUÍ</button>` : "";
     }
 
     function toggleRejuntarTraza() {
@@ -956,7 +1020,53 @@
         }
     }
 
-    window.onload = () => { normalizarDBSensores(); inicializarMapas(); bajarDatos(); };
+    function esModoAdmin() {
+        return localStorage.getItem('culti_admin_activo') === 'true' || Boolean(localStorage.getItem('github_token'));
+    }
+
+    function toggleModoAdmin() {
+        if (esModoAdmin()) {
+            if (confirm("¿Cerrar sesión de Administrador y volver a modo solo consulta?")) {
+                localStorage.removeItem('culti_admin_activo');
+                actualizarBotonAdmin();
+                if (mesaSeleccionada) {
+                    mostrarTablaTraza();
+                    mostrarSensoresMesa();
+                }
+            }
+            return;
+        }
+        const clave = prompt("Introduce la clave de Administrador para editar datos:");
+        if (!clave) return;
+        if (clave.toLowerCase().trim() === "cultigar2024" || clave.startsWith("ghp_")) {
+            localStorage.setItem('culti_admin_activo', 'true');
+            if (clave.startsWith("ghp_")) localStorage.setItem('github_token', clave);
+            alert("✅ Modo Administrador activado. Ya puedes editar datos y asignar sensores.");
+            actualizarBotonAdmin();
+            if (mesaSeleccionada) {
+                mostrarTablaTraza();
+                mostrarSensoresMesa();
+            }
+        } else {
+            alert("❌ Clave incorrecta. Permaneces en modo solo consulta.");
+        }
+    }
+
+    function actualizarBotonAdmin() {
+        const btn = document.getElementById('btnModoAdmin');
+        if (!btn) return;
+        if (esModoAdmin()) {
+            btn.innerHTML = "🔓 ADMIN";
+            btn.style.background = "#27ae60";
+            btn.title = "Modo Administrador activo (clic para volver a consulta)";
+        } else {
+            btn.innerHTML = "🔒 CONSULTA";
+            btn.style.background = "#555";
+            btn.title = "Modo solo consulta (clic para identificarte como administrador)";
+        }
+    }
+
+    window.onload = () => { normalizarDBSensores(); inicializarMapas(); bajarDatos(); actualizarBotonAdmin(); };
 </script>
 </body>
 </html>
